@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jordens krafter – öva</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700&family=Nunito+Sans:opsz,wght@6..12,400;6..12,700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: vänlig, tydlig studiekamrat för en högstadieelev – uppmuntrande, aldrig barnslig
+   IDEA: en atlas/glob med gradnät – begreppen är platser och linjer på jorden
+   PICTURE: dragna provkort överst; i "Sammanhang" en glob med ekvator, vändkretsar, polcirklar och vindbälten
+   COLOUR and TYPE: havsblått dominerar, sandgul stöd, korall som accent; Outfit + Nunito Sans
+   LAYOUT: blått huvudband med framsteg, flikar, en arbetsyta i taget; staplas under 600px */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0a1c25);--ink:light-dark(#0d2a36,#e8f1f4);--mute:light-dark(#4d6672,#9db4be);
+--sea:light-dark(#0b5f80,#0d4c66);--sea2:light-dark(#e3f1f6,#12303d);--line:light-dark(#cfe2ea,#24475a);
+--sand:light-dark(#f2c14e,#e2b443);--coral:light-dark(#d9462b,#ff7a5c);--ok:light-dark(#1f7a4d,#5fd39a);
+--card:light-dark(#ffffff,#0f2630)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,system-ui,sans-serif;line-height:1.1;text-wrap:balance;margin:0}
+.band{padding:clamp(24px,4vw,48px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+header{background:var(--sea);color:#fff}
+header h1{font-size:clamp(30px,5vw,46px)}
+header p{margin:.4em 0 0;max-width:62ch;opacity:.92}
+.mode{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.mode button{min-height:40px;padding:6px 14px;border-radius:99px;border:1.5px solid rgba(255,255,255,.5);background:transparent;color:#fff;font-weight:700;cursor:pointer}
+.mode button[aria-pressed=true]{background:#fff;color:#0b5f80}
+.chain{margin:0;padding-left:1.3em}.chain li{margin:2px 0}.chain li::marker{color:var(--coral);font-weight:700}
+.lv{display:inline-block;margin-top:6px;padding:0 8px;border-radius:6px;background:var(--ink);color:var(--bg)!important}
+.levels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:14px}
+.level{border-radius:16px;padding:16px 18px;background:var(--sea2)}
+.level h3 span{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--sand);color:#2b2100;margin-right:8px}
+.level p{margin:.5em 0 0}.level .hint{font-size:14px}
+@media(max-width:760px){.levels{grid-template-columns:1fr}}
+.prog{display:flex;align-items:center;gap:14px;margin-top:18px;flex-wrap:wrap}
+.bar{flex:1 1 220px;height:12px;border-radius:9px;background:rgba(255,255,255,.22);overflow:hidden;display:flex}
+.bar i{display:block;height:100%}
+.prog b{white-space:nowrap}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:4px;overflow-x:auto;padding:0 max(5vw,16px)}
+nav button{flex:none;font:700 16px "Nunito Sans",sans-serif;color:var(--mute);background:none;border:0;border-bottom:3px solid transparent;padding:14px 12px;min-height:48px;cursor:pointer}
+nav button[aria-selected=true]{color:var(--ink);border-color:var(--coral)}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--sand);outline-offset:2px}
+.btn{min-height:44px;padding:10px 18px;border-radius:12px;border:2px solid var(--sea);background:var(--sea);color:#fff;font-weight:700;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn.ok{background:var(--ok);border-color:var(--ok)}.btn.bad{background:var(--coral);border-color:var(--coral)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.lead{color:var(--mute);max-width:66ch}
+h2{font-size:clamp(26px,3.4vw,34px);margin-bottom:8px}
+h3{font-size:21px}
+[hidden]{display:none!important}
+/* provdragning */
+.slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:20px 0}
+.slot{min-height:150px;border-radius:18px;border:2px solid var(--line);background:var(--sea2);padding:18px;text-align:left;cursor:pointer;display:flex;flex-direction:column;justify-content:space-between;transition:transform .25s}
+.slot:hover{transform:translateY(-3px)}
+.slot .nm{font:700 clamp(20px,2.6vw,26px) Outfit,sans-serif;overflow-wrap:anywhere}
+.slot.back{background:repeating-linear-gradient(0deg,transparent 0 22px,var(--line) 22px 23px),repeating-linear-gradient(90deg,var(--sea2) 0 22px,var(--line) 22px 23px);place-items:center;justify-content:center;align-items:center;font:700 40px Outfit;color:var(--sea);cursor:default}
+.slot.pick{border-color:var(--coral);background:var(--card)}
+.tag{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--mute)}
+.tag::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--c)}
+.stage{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:22px;border:2px solid var(--line);border-radius:20px;padding:clamp(16px,3vw,28px);background:var(--card)}
+.big{font:700 clamp(32px,5vw,48px) Outfit,sans-serif;line-height:1.05;margin:4px 0 14px;overflow-wrap:anywhere}
+.steps{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.steps li{display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:start}
+.steps b.n{width:34px;height:34px;border-radius:50%;background:var(--sand);color:#2b2100;display:grid;place-items:center;font-family:Outfit}
+.timer{font:700 44px Outfit,sans-serif;font-variant-numeric:tabular-nums}
+.timer.over{color:var(--coral)}
+.facit{border-top:2px dashed var(--line);margin-top:18px;padding-top:16px;grid-column:1/-1}
+.facit dl{display:grid;grid-template-columns:9em minmax(0,1fr);gap:8px 16px;margin:0 0 14px}
+.facit dt{font-weight:700;color:var(--mute)}.facit dd{margin:0}
+.chip{display:inline-flex;align-items:center;min-height:36px;padding:4px 12px;margin:3px 4px 3px 0;border-radius:99px;border:1.5px solid var(--line);background:var(--sea2);cursor:pointer;font-weight:700;font-size:15px}
+.chip:hover{border-color:var(--sea)}
+.tips{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:16px}
+.tip{border-radius:16px;background:var(--sea2);padding:16px 18px}
+.tip p{margin:.4em 0 0}
+label.chk{display:inline-flex;gap:8px;align-items:center;min-height:44px;cursor:pointer}
+label.chk input{width:20px;height:20px}
+textarea{width:100%;min-height:200px;font:17px/1.6 "Nunito Sans",sans-serif;padding:14px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);resize:vertical}
+.wc{font-size:14px;color:var(--mute);margin:6px 0 12px}
+.mine{white-space:pre-wrap;background:var(--sea2);border-radius:12px;padding:12px 14px;margin:0 0 14px}
+.checks{list-style:none;padding:0;margin:0 0 14px;display:grid;gap:4px}
+.found b{color:var(--ok)}
+.model{margin-top:18px;border:2px solid var(--line);border-radius:18px;padding:18px 20px;background:var(--card)}
+.model p{margin:.6em 0 0}
+.model mark{color:inherit;padding:1px 2px;border-radius:4px}
+.m1{background:rgba(47,127,184,.18)}.m2{background:rgba(242,193,78,.32)}.m3{background:rgba(63,154,82,.22)}.m4{background:rgba(217,70,43,.18)}
+.legend span{display:inline-block;margin-right:10px;padding:2px 8px;border-radius:6px;font-size:14px;font-weight:700}
+.stage.write{grid-template-columns:1fr}
+/* spel */
+.game{max-width:760px;margin:0 auto;border:2px solid var(--line);border-radius:22px;padding:clamp(18px,3.5vw,30px);background:var(--card)}
+.ghead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.dots{display:flex;gap:5px}.dots i{width:12px;height:12px;border-radius:50%;background:var(--line)}
+.dots i.c{background:var(--sea);outline:2px solid var(--sand)}.dots i.r{background:var(--ok)}.dots i.w{background:var(--coral)}
+.score{font-size:15px;white-space:nowrap}.score b{font:700 24px Outfit,sans-serif}
+.kind{display:inline-block;font-size:14px;font-weight:700;color:var(--sea);background:var(--sea2);padding:3px 10px;border-radius:99px}
+.gq{font:700 clamp(20px,2.8vw,25px)/1.3 Outfit,sans-serif;margin:12px 0 18px}
+.gch{margin:12px 0 18px;font-size:16px}.gch .qm{font:700 22px Outfit;color:var(--coral)}
+.gopts{display:grid;gap:10px}
+.gopts button{min-height:56px;text-align:left;border-radius:14px;border:2px solid var(--line);background:var(--sea2);font-weight:700;font-size:17px;line-height:1.35;cursor:pointer;padding:12px 16px;transition:transform .15s}
+.gopts button:not(:disabled):hover{border-color:var(--sea);transform:translateY(-1px)}
+.gopts button.right{background:var(--ok);color:#fff;border-color:var(--ok)}
+.gopts button.wrong{background:var(--coral);color:#fff;border-color:var(--coral)}
+.gopts button:disabled:not(.right):not(.wrong){opacity:.55}
+#gres{margin-top:16px}.verdict{font:700 22px Outfit,sans-serif;margin:0}.verdict.ok{color:var(--ok)}.verdict.no{color:var(--coral)}
+.end{text-align:center}.end .big{margin:6px 0}
+.stars{display:flex;justify-content:center;gap:8px}.stars svg{width:52px;height:52px;fill:var(--line)}.stars svg.on{fill:var(--sand)}
+@media(prefers-reduced-motion:reduce){.gopts button{transition:none}}
+/* kortlek */
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+.filters button{min-height:40px;padding:6px 14px;border-radius:99px;border:1.5px solid var(--line);background:transparent;cursor:pointer;font-weight:700;font-size:15px}
+.filters button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+input[type=search]{font:16px inherit;min-height:44px;padding:8px 14px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);width:min(100%,320px)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.card{position:relative;border:2px solid var(--line);border-radius:16px;background:var(--card);display:flex;flex-direction:column;border-top:6px solid var(--c)}
+.card .face{flex:1;text-align:left;background:none;border:0;padding:16px 16px 8px;cursor:pointer;min-height:150px}
+.card h3{font-size:22px;margin:6px 0}
+.card .face p{margin:.3em 0;font-size:15px}
+.card .foot{display:flex;justify-content:space-between;align-items:center;padding:0 10px 10px 16px;gap:6px}
+.st{font-size:14px;font-weight:700}.st.ok{color:var(--ok)}.st.ova{color:var(--coral)}
+.mini{min-height:40px;padding:4px 10px;border-radius:10px;border:1.5px solid var(--line);background:transparent;cursor:pointer;font-weight:700;font-size:14px}
+.hint{font-size:14px;color:var(--mute)}
+/* quiz */
+.quiz{border:2px solid var(--line);border-radius:20px;padding:clamp(16px,3vw,28px);background:var(--card);max-width:760px}
+.qdef{font-size:clamp(19px,2.4vw,23px);font-weight:700;margin:8px 0 18px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.opts button{min-height:56px;border-radius:14px;border:2px solid var(--line);background:var(--sea2);font-weight:700;font-size:17px;cursor:pointer;padding:8px}
+.opts button.right{background:var(--ok);color:#fff;border-color:var(--ok)}
+.opts button.wrong{background:var(--coral);color:#fff;border-color:var(--coral)}
+/* samband */
+.globe{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:24px;align-items:center}
+.globe svg{width:100%;height:auto;display:block}
+.globe svg .lbl{cursor:pointer}
+.globe svg .lbl:hover text{text-decoration:underline}
+.themes{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;margin-top:24px}
+.theme{border-radius:18px;border:2px solid var(--line);padding:18px 20px;border-left:8px solid var(--c);background:var(--card)}
+.theme p{margin:.6em 0 0}
+.theme .chip{min-height:30px;padding:1px 9px;margin:0 1px;font-size:15px;vertical-align:baseline}
+.pair{font:700 clamp(20px,2.6vw,26px) Outfit,sans-serif;margin:10px 0}
+/* dialog */
+dialog{border:0;border-radius:20px;padding:0;max-width:min(640px,94vw);width:100%;background:var(--card);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(5,25,35,.55)}
+.dlg{padding:clamp(18px,4vw,30px);border-top:8px solid var(--c)}
+.dlg .x{float:right}
+.dlg section{margin-top:14px}.dlg section h4{margin:0 0 2px;font-size:14px;color:var(--mute)}.dlg section p{margin:0}
+@media(max-width:760px){.stage,.globe{grid-template-columns:1fr}}
+@media(max-width:600px){.slots{grid-template-columns:1fr}.slot{min-height:84px}.opts{grid-template-columns:1fr}.facit dl{grid-template-columns:1fr;gap:2px}.facit dd{margin-bottom:8px}}
+@media(prefers-reduced-motion:reduce){.slot{transition:none}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <h1>Jordens krafter – öva begreppen</h1>
+  <p>Omprovet är skriftligt och har 18 begrepp. Värm upp med spelet, och träna sedan på att skriva förklaringar i provdragningen.</p>
+  <div class="mode" role="group" aria-label="Vilka begrepp"><button data-mode="om" aria-pressed="true">Omprovets 18 begrepp</button><button data-mode="alla" aria-pressed="false">Alla 44 från första provet</button></div>
+  <div class="prog"><div class="bar" id="bar" aria-hidden="true"></div><b id="progTxt"></b></div>
+</div></header>
+
+<nav><div class="wrap" role="tablist">
+  <button role="tab" data-v="spel" aria-selected="true">Spel</button>
+  <button role="tab" data-v="prov" aria-selected="false">Provdragning</button>
+  <button role="tab" data-v="kort" aria-selected="false">Alla begrepp</button>
+  <button role="tab" data-v="quiz" aria-selected="false">Gissa begreppet</button>
+  <button role="tab" data-v="samband" aria-selected="false">Sammanhang</button>
+</div></nav>
+
+<main>
+<section class="band wrap" id="v-spel">
+  <div class="game" id="game"></div>
+</section>
+<section class="band wrap" id="v-prov" hidden>
+  <h2>Dra tre kort – välj ett</h2>
+  <p class="lead">Precis som på omprovet: tre slumpade begrepp. Välj ett och skriv en förklaring utan att titta i materialet. Jämför med facit först efteråt.</p>
+  <div class="row">
+    <button class="btn" id="draw">Dra tre kort</button>
+    <label class="chk"><input type="checkbox" id="weak"> Dra helst begrepp jag inte kan än</label>
+  </div>
+  <div class="slots" id="slots"></div>
+  <div class="stage" id="stage" hidden></div>
+
+  <h2 style="margin-top:36px">Så bedömer läraren: E, C och A</h2>
+  <p class="lead">Lärarens egna exempelsvar för begreppet lågtryck. Läs dem i ordning och titta på vad som läggs till för varje nivå.</p>
+  <div class="levels">
+    <div class="level"><h3><span>E</span>Egna ord + en koppling</h3>
+      <p>”Ett lågtryck är när det är dåligt väder, alltså att det ofta regnar och blåser. Det hänger ihop med nederbörd, för när det blir ett lågtryck brukar det komma regn när luften blir varm och vatten stiger och kyls ned till vattendroppar längre upp.”</p>
+      <p class="hint">Förklarar begreppet med egna ord och kopplar till ett annat begrepp (nederbörd).</p></div>
+    <div class="level"><h3><span>C</span>Fler begrepp + en process</h3>
+      <p>”Ett lågtryck uppstår när varm och fuktig luft vid jordytan värms upp och stiger uppåt i troposfären. När den varma luften kommer högre upp kyls den ner, och då bildas det moln och nederbörd i form av regn eller snö. Det hänger ihop med kustklimat, eftersom lågtryck ofta blåser in mot Sverige från sidan och vi får oftare regn.”</p>
+      <p class="hint">Fler geografiska begrepp (troposfären, nederbörd, kustklimat) och en förklaring av hur det går till.</p></div>
+    <div class="level"><h3><span>A</span>Hela kedjan + konkret exempel</h3>
+      <p>”Ett lågtryck skapas när solen värmer upp jordytan och havet, vilket gör att varm och fuktig luft blir lättare och stiger uppåt i troposfären. När luften stiger minskar lufttrycket vid marken, och samtidigt kyls den stigande luften ner på hög höjd så att vattenångan kondenserar till moln och faller ner som nederbörd. Eftersom luft från sidorna strömmar in för att fylla ut ”hålet” efter den stigande luften blir det också blåsigt, till skillnad från ett högtryck där kall luft sjunker och ger klart väder. Ett exempel är att under hösten i Göteborg och på svenska västkusten, där västvindsbältet för med sig många lågtryck och fuktig luft från havet, vilket gör regniga och blåsiga höstar.”</p>
+      <p class="hint">Hela kedjan från början till slut (solen värmer → luften stiger → trycket minskar → moln → nederbörd → blåsigt), en jämförelse med högtryck och ett konkret exempel från verkligheten.</p></div>
+  </div>
+  <div class="tips">
+    <div class="tip"><h3>Receptet för A</h3><p>1. Vad är det? 2. Vad startar det, ofta solen? 3. Vad händer sedan, steg för steg, med ”eftersom” och ”vilket leder till”? 4. En jämförelse eller motsats. 5. Ett konkret exempel med en riktig plats.</p></div>
+    <div class="tip"><h3>Nästan allt börjar med solen</h3><p>Solen värmer olika mycket → luft stiger eller sjunker → lågtryck eller högtryck → nederbörd eller klart väder → klimat och natur. Kan hon den kedjan kan hon bygga ett A-svar på nästan alla 18 begreppen.</p></div>
+  </div>
+  <h2 style="margin-top:36px">Minnesknep som fungerar</h2>
+  <div class="tips">
+    <div class="tip"><h3>Skriv, kolla, skriv igen</h3><p>Skriv en förklaring, jämför med facit och skriv den sedan en gång till nästa dag utan att titta. Andra försöket är det som sitter.</p></div>
+    <div class="tip"><h3>Rita jorden ur minnet</h3><p>Rita en cirkel och sätt ut ekvatorn, vändkretsarna, polcirklarna och vindarna. Rita tills det går utan facit.</p></div>
+    <div class="tip"><h3>Berätta en kedja</h3><p>”Jordaxeln lutar → årstider → solen i zenit vid vändkretsen …”. En historia är lättare att komma ihåg än lösa ord.</p></div>
+    <div class="tip"><h3>Lite varje dag</h3><p>Tio minuter om dagen ger mer än en lång kväll. Öva mest på korten du markerat ”Öva mer”.</p></div>
+  </div>
+  <h2 style="margin-top:36px">Repetera filmerna från lektionen</h2>
+  <div class="row" style="margin-top:12px">
+    <a class="btn ghost" href="https://urplay.se/program/240799-plugga-geografi-kartor" target="_blank" rel="noopener">Plugga geografi: Kartor (UR Play)</a>
+    <a class="btn ghost" href="https://urplay.se/program/238338-plugga-geografi-vader-och-klimat" target="_blank" rel="noopener">Plugga geografi: Väder och klimat (UR Play)</a>
+  </div>
+</section>
+
+<section class="band wrap" id="v-kort" hidden>
+  <h2>Alla begrepp</h2>
+  <p class="lead">Säg förklaringen högt för dig själv och klicka sedan på kortet för att vända det. Markera hur det gick.</p>
+  <div class="row"><input type="search" id="q" placeholder="Sök begrepp …" aria-label="Sök begrepp"></div>
+  <div class="filters" id="tf"></div>
+  <div class="filters" id="sf"></div>
+  <div class="grid" id="grid"></div>
+</section>
+
+<section class="band wrap" id="v-quiz" hidden>
+  <h2>Gissa begreppet</h2>
+  <p class="lead">Du ser förklaringen. Vilket begrepp är det? Det här är bra uppvärmning innan du övar muntligt.</p>
+  <div class="quiz" id="quiz"></div>
+</section>
+
+<section class="band wrap" id="v-samband" hidden>
+  <h2>Hur hänger det ihop?</h2>
+  <div class="globe">
+    <svg id="globe" viewBox="0 0 690 470" role="img" aria-label="Jordklotet med ekvatorn, vändkretsarna, polcirklarna, nollmeridianen och vindbältena"></svg>
+    <div>
+      <p class="lead" style="margin-top:0">Klicka på en linje eller ett bälte för att läsa om det. Öva på att rita den här bilden själv. Den förklarar nästan halva listan.</p>
+      <div class="tip"><h3>Kopplingsövning</h3><p>Förklara högt hur de två begreppen hänger ihop:</p>
+        <div class="pair" id="pair"></div>
+        <button class="btn" id="newPair">Nytt par</button></div>
+    </div>
+  </div>
+  <h2 style="margin-top:32px">Sex berättelser som binder ihop allt</h2>
+  <p class="lead">Läs en berättelse i taget och försök sedan återberätta den utan att titta. Klicka på ett begrepp för att se mer.</p>
+  <div class="themes" id="themes"></div>
+</section>
+</main>
+
+<dialog id="dlg"><div class="dlg" id="dlgBody"></div></dialog>
+
+<script>
+{
+const T={
+ g:{n:'Gradnätet och kartan',c:'#2f7fb8'},
+ s:{n:'Solen och årstiderna',c:'#e0a21b'},
+ l:{n:'Luft och väder',c:'#7a8fd6'},
+ v:{n:'Vindar och stormar',c:'#16a3a3'},
+ k:{n:'Klimat och hav',c:'#d9462b'},
+ n:{n:'Natur och vatten',c:'#3f9a52'}};
+// [namn, tema, betyder, exempel, minnesknep, på kartan, kopplingar]
+const RAW=[
+['Atmosfären','l','Området mellan jordytan och rymden.','Utan atmosfären skulle jorden sakna syre att andas och skydd mot farlig solstrålning – den är som en osynlig skyddsfilt av gaser runt planeten.','Atmo = ånga/luft, sfär = klot → ”luftklotet” runt jorden.','Den finns runt hela jorden. Visa med handen runt kartans kant: ett tunt skal av luft.','Troposfären, Väder, Klimat'],
+['Breddgrad','g','Uppdelning av jordklotet i 90 grader nordlig och sydlig bredd.','Ju högre breddgrad, desto snettare träffar solstrålarna och desto kallare brukar klimatet vara.','Breddgraderna ligger ner som stegpinnar på en stege, och du klättrar norrut eller söderut. De går runt jorden som ett bälte.','Följ en vågrät linje på kartan. Sverige ligger ungefär på 55–69° nordlig bredd.','Ekvatorn, Längdgrad, Koordinat, Klimatzon'],
+['Ekvatorn','g','Den breddgrad som är midjan på jorden.','Vid ekvatorn (0°) träffar solen jorden nästan rakt uppifrån året runt, så det är alltid varmt och dag och natt är ungefär 12 timmar var.','Landet Ecuador har fått sitt namn efter ekvatorn, som är ”midjan” på jorden.','Peka på linjen genom Ecuador, Brasilien (Amazonas), Kongo, Kenya och Indonesien.','Breddgrad, Tropikerna, Intertropiska konvergenszonen, Regnskog'],
+['Glaciär','n','Is som ligger på land och är i rörelse, till skillnad från inlandsis, som ligger stilla.','Snö som packas ihop under tusentals år på ett högt berg blir en glaciär som är så tung att den sakta glider nedför dalen och slipar berget under sig.','Glaciären GLIDER, inlandsisen ligger still.','Alperna, Himalaya och Norges fjäll har glaciärer. Inlandsis finns på Grönland och Antarktis.','Nederbörd, Grundvatten, Klimatzon'],
+['Golfströmmen','k','Havsström från ekvatorn som gör Sveriges klimat varmare.','Sverige ligger lika långt norrut som iskalla Alaska men har mildare vintrar, eftersom Golfströmmen för med sig varmt vatten från Mexikanska golfen upp längs Norges kust.','Golfströmmen är Europas element: varmvatten från golfen värmer Norden.','Dra med fingret från Mexikanska golfen, över Atlanten och upp längs Norges kust.','Havsström, Kustklimat, Västvindsbältet, Klimat'],
+['Grundvatten','n','Det vatten som finns lagrat i marken.','När regn och smält snö sjunker ner genom jordlagren fylls grundvattnet på. Det är som en underjordisk reservoar som vi hämtar dricksvatten ur med brunnar.','Vatten i GRUNDEN, alltså under marken.','Finns i marken nästan överallt. Det är extra viktigt i torra områden, till exempel Sahara.','Nederbörd, Torrperiod, Ökenspridning'],
+['Havsström','k','Transport av vatten i världshaven.','Vindar, jordens rotation och skillnader i temperatur och salthalt skapar havsströmmar som fungerar som jättelika floder i havet och sprider värme runt jorden.','Floder mitt ute i havet.','Visa Golfströmmen i Atlanten och säg att det finns sådana strömmar i alla världshav.','Golfströmmen, Klimat, Passadvind'],
+['Högtryck','l','Område där nedkyld, torr luft sjunker mot jordytan.','Luften som sjunker värms upp så att molnen löses upp. Det ger klart, soligt och vindstilla väder.','HÖG-tryck = HÖG sol. Luften trycker ner och molnen försvinner.','Det finns subtropiska högtryck runt 30° N och S, till exempel över Sahara. Därför ligger många öknar där.','Lågtryck, Väder, Passadvind, Ökenspridning'],
+['Inlandsklimat','k','Klimat med varma, torra somrar och kalla vintrar.','Långt inne på en kontinent, som i centrala Ryssland, finns inget hav som kan kyla luften på sommaren eller värma den på vintern.','Inget hav som jämnar ut temperaturen, därför blir det extremt åt båda hållen.','Centrala Ryssland, Sibirien, Mongoliet och mitten av Nordamerika.','Kustklimat, Klimat, Stäpp'],
+['Intertropiska konvergenszonen','v','Det bälte runt jorden där nordostpassaden och sydostpassaden möts.','Där passadvindarna möts pressas varm, fuktig luft uppåt. Luften kyls av och bildar kraftiga regnmoln nästan varje dag.','Mötesplatsen: passadvindarna krockar, luften måste uppåt och det blir regn. Konvergera = mötas.','Ett bälte runt ekvatorn. Det flyttar norrut på vår sommar och söderut på vår vinter.','Passadvind, Ekvatorn, Regnperiod, Regnskog, Lågtryck'],
+['Klimat','k','Vädret under 30 år ligger till grund för de beräkningar som meteorologer gör för att bestämma en plats klimat.','Även om det är kallt och regnigt en vecka i juli har Medelhavsområdet ett varmt och torrt klimat, eftersom det är genomsnittet över minst 30 år som räknas.','Väder är vad du har på dig idag, klimat är vad som finns i garderoben.','Jämför till exempel Sverige och Sahara.','Väder, Klimatzon, Kustklimat, Inlandsklimat'],
+['Klimatzon','k','Ett område på jorden där alla platser har ungefär samma klimat. Det finns fyra olika klimatzoner.','Beroende på hur mycket solenergi som når olika delar av jorden delas världen in i fyra klimatzoner: tropiska, subtropiska, tempererade (där Sverige ligger) och polarzonen.','De fyra zonerna från ekvatorn: Tropisk, Subtropisk, Tempererad, Polar. Minnesramsa: ”Ta Solkräm, Tänk Pingvin”.','Peka från ekvatorn mot polen: tropikerna, Medelhavet/Sahara, Sverige, Grönland/Antarktis.','Klimat, Breddgrad, Tropikerna, Polcirkel'],
+['Koordinat','g','Tal som anger en punkt på en karta där längd- och breddgrader möts.','Genom att kombinera en nordlig/sydlig och en östlig/västlig koordinat kan en GPS peka ut en exakt plats var som helst på jorden.','Som i Sänka skepp: en rad och en kolumn möts i en ruta. Breddgraden säger man först.','Stockholm ligger ungefär på 59° N, 18° Ö. Peka var linjerna korsas.','Breddgrad, Längdgrad, Nollmeridianen, Ekvatorn'],
+['Kustklimat','k','Klimat med kalla, fuktiga somrar och milda vintrar.','Havet värms upp och kyls ner mycket långsammare än land, så i städer som Göteborg och Bergen dämpar havet både sommarhettan och vinterkylan.','Havet är som en termos: det håller temperaturen jämn.','Göteborg, Bergen, Storbritannien och Irland.','Inlandsklimat, Golfströmmen, Västvindsbältet, Klimat'],
+['Lågtryck','l','Område där uppvärmd, fuktig luft stiger från jordytan.','När den varma luften stiger kyls den ner högt upp och vattenångan bildar moln. Det leder oftast till blåsigt och regnigt väder.','LÅG-tryck: Luften Lyfter och det blir regn.','Vid ekvatorn (ITK) och över Atlanten, varifrån lågtrycken kommer in mot Sverige.','Högtryck, Nederbörd, Västvindsbältet, Intertropiska konvergenszonen'],
+['Längdgrad','g','Uppdelning av jordklotet i 180 grader östlig och västlig längd.','Varje längdgrad löper som en apelsinklyfta från nordpolen till sydpolen och avgör vilken tidszon en plats tillhör.','LÄNGD-grader är LÅNGA: de går hela vägen från pol till pol.','Följ en lodrät linje från nordpolen till sydpolen.','Meridian, Nollmeridianen, Koordinat, Breddgrad'],
+['Meridian','g','Annat namn för längdgrad, används oftast bara om nollmeridianen.','Alla linjer som går rakt från pol till pol är meridianer. Från den viktigaste, nollmeridianen, räknas östliga och västliga längdgrader och tidszoner.','Meridies betyder ”mitt på dagen” på latin. När solen står högst över din meridian är det mitt på dagen.','Visa nollmeridianen genom London.','Längdgrad, Nollmeridianen'],
+['Monsun','v','Vind som blåser åt ett håll på sommaren och det motsatta på vintern och drar med sig regn från havet.','På sommaren värms Asien upp snabbare än havet. Det drar in en fuktig monsun från Indiska oceanen med regn till risodlingarna. På vintern vänder vinden och det blir torka.','Monsunen pendlar fram och tillbaka: regn på sommaren, torka på vintern. Ordet kommer från arabiskans ord för årstid.','Indien, Bangladesh och Sydostasien med vind från Indiska oceanen.','Regnperiod, Torrperiod, Lågtryck, Årstid'],
+['Nederbörd','l','Samlingsnamn för regn, snö och hagel.','När vattendropparna eller iskristallerna i ett moln blir så tunga att luften inte orkar hålla dem uppe faller de till marken.','Allt som faller NED: regn, snö och hagel.','Mycket nederbörd vid ekvatorn och Norges kust, lite i Sahara.','Lågtryck, Varmfront, Grundvatten, Regnperiod'],
+['Nollmeridianen','g','Den längdgrad som går genom Greenwich och som är längdgrad 0.','Precis som ekvatorn är startlinjen för breddgrader är nollmeridianen i London startlinjen (0°) för att mäta österut och västerut.','Noll i London: startlinjen för öst och väst.','Den går genom London, Frankrike, Spanien och Ghana i Västafrika.','Längdgrad, Meridian, Koordinat, Ekvatorn'],
+['Orkan','v','Stort stormoväder som uppstår över varmt hav.','När havet är minst 26–27 grader stiger stora mängder fuktig luft uppåt och börjar rotera. Det kan bli en orkan med extrema vindar och skyfall.','Samma storm har olika namn beroende på adress: Atlanten = orkan, Asien = tyfon.','Karibien, Mexikanska golfen och södra USA.','Tyfon, Lågtryck, Tromb, Havsström'],
+['Passadvind','v','Vind som alltid blåser från samma håll kring ekvatorn: norr om ekvatorn från nordost, söder om ekvatorn från sydost.','Varm luft som stiger vid ekvatorn ersätts av luft från de subtropiska högtrycken. Jordens rotation böjer av den, och det blir pålitliga passadvindar som segelfartyg förr använde över Atlanten.','Passadvinden är pålitlig. Sjömännen ”passade på” att segla med den. Nordost i norr, sydost i söder.','Atlanten mellan Västafrika och Karibien. Visa pilar in mot ekvatorn.','Intertropiska konvergenszonen, Högtryck, Ekvatorn, Västvindsbältet'],
+['Polcirkel','g','Område mellan en viss breddgrad och polen, där solen skiner i 24 timmar under minst en sommardag och där solen inte går upp alls under minst en vinterdag.','Eftersom jordaxeln lutar 23,5 grader är området innanför polcirkeln helt vänt mot solen på sommaren (midnattssol) och helt bortvänt på vintern (polarnatt).','90 − 23,5 = 66,5°. Innanför cirkeln finns midnattssol och polarnatt.','Norra polcirkeln (66,5° N) går genom norra Sverige, nära Jokkmokk.','Vändkrets, Sommarsolstånd, Vintersolstånd, Breddgrad'],
+['Regnperiod','k','I områden med två årstider är det den del av året då det regnar.','När intertropiska konvergenszonen flyttar norrut eller söderut under året för den med sig en regnperiod. Floder svämmar över och landskapet blir snabbt grönt.','Regnet följer med ITK som en regnmaskin på räls.','Savannen i Afrika, till exempel Kenya och Tanzania, och monsun-Indien.','Torrperiod, Intertropiska konvergenszonen, Savann, Monsun'],
+['Regnskog','n','Skog som växer i områden där det regnar varje dag under minst nio månader varje år.','Runt ekvatorn, där det är varmt och regnar nästan varje dag, växer tät regnskog i flera våningar med över hälften av världens växt- och djurarter.','Från ekvatorn och utåt: Regnskog, Savann, Stäpp, Öken. Ramsa: ”Regn Sätter Stopp för Öken”.','Amazonas, Kongobäckenet och Indonesien.','Ekvatorn, Intertropiska konvergenszonen, Savann, Tropikerna'],
+['Savann','n','Område med gräs, buskar och enstaka träd. Ligger mellan regnskogen och stäppen.','Regnperioden är för kort för tät skog, men tillräcklig för högt gräs och enstaka träd som ger mat åt zebror, gnuer och elefanter.','SA kommer före ST i alfabetet, och savannen kommer före stäppen när man går från regnskogen.','Östafrika (Serengeti) och Sahel söder om Sahara.','Regnperiod, Torrperiod, Regnskog, Stäpp'],
+['Sommarsolstånd','s','När solen är uppe längst på sommaren, omkring 21 juni.','Norra halvklotet lutar då som mest mot solen. Det ger årets längsta dag och ljusaste natt.','Midsommar: solen ”står still” högst upp. Då står solen i zenit över Kräftans vändkrets.','Solen står i zenit över Kräftans vändkrets (23,5° N), och det är midnattssol innanför norra polcirkeln.','Vintersolstånd, Vårdagjämning, Vändkrets, Polcirkel, Årstid'],
+['Stäpp','n','Område med gräs och enstaka buskar. Ligger mellan öknen och savannen.','Där det regnar för lite för träd men mer än i en öken breder stäppen ut sig med tåligt gräs och låga buskar.','Stäppen är nästan öken: STopp för träd.','Mongoliet, Kazakstan och södra Ryssland. Prärien i Nordamerika liknar den.','Savann, Ökenspridning, Inlandsklimat'],
+['Topografisk karta','g','Karta som visar höjdskillnader med höjdkurvor.','På en topografisk karta syns var bergen är brantast, eftersom höjdkurvorna ligger tätt där.','TOPP-ografisk visar topparna. Täta kurvor betyder brant.','Peka på bergskedjor, till exempel fjällen, Alperna och Himalaya, om kartan visar höjder.','Väderstreck, Glaciär'],
+['Torrperiod','k','I områden med två årstider är det den halva av året då det inte regnar.','Under torrperioden på savannen kommer inget regn på flera månader. Gräset vissnar och djuren måste vandra långt till vattenhålen.','När ITK flyttar bort tar den med sig regnet, och då blir det torrt.','Savannen i Östafrika och Sahel.','Regnperiod, Savann, Monsun, Ökenspridning'],
+['Tromb','v','Annat namn för virvelvind.','När en kraftig virvelvind bildas över land, till exempel under ett sommaråskväder i Sverige, säger man ofta tromb i stället för tornado.','Tromben är liten och snurrar över land. Orkanen och tyfonen är stora och bildas över hav.','Kan hända i Sverige på sommaren. Stora tornados finns i mellersta USA.','Orkan, Tyfon, Lågtryck'],
+['Tropikerna','g','Området mellan vändkretsarna.','Mellan Kräftans och Stenbockens vändkrets står solen högt på himlen året runt, så det blir aldrig någon kall vinter.','Tropikerna ligger mellan vändkretsarna som korven mellan två brödhalvor.','Bältet från Kräftans vändkrets (Mexiko, Sahara, Indien) till Stenbockens (Brasilien, södra Afrika, Australien).','Vändkrets, Ekvatorn, Zenit, Klimatzon, Regnskog'],
+['Troposfären','l','Den del av atmosfären som ligger närmast jordytan. Innehåller vindar, regn och annat väder som påverkar oss.','Allt vi kallar väder, som moln, regnskurar, åska och vind, händer i troposfären, eftersom nästan all vattenånga och luft finns där.','Tropos betyder vändning: där luften rör sig och blandas och vädret händer.','Den finns runt hela jorden, närmast marken (ungefär 10–15 km upp).','Atmosfären, Väder, Nederbörd'],
+['Tyfon','v','Samma sak som orkan fast i Stilla havet eller Indiska oceanen.','Det är samma kraftiga tropiska storm som i Atlanten, men när den bildas över varmt hav i Asien och drabbar till exempel Japan eller Filippinerna kallas den tyfon.','Tyfon har ett ”y” som Asien-y … eller tänk ”Tyfon = Tokyo”.','Filippinerna, Japan, Kina och Taiwan.','Orkan, Tromb, Lågtryck'],
+['Varmfront','l','Varm luftmassa som rör sig framåt.','Varm luft är lättare än kall, så varmfronten glider sakta upp över den kalla luften. Först kommer höga slöjmoln och sedan ett långvarigt, stilla regn.','Den varma luften lägger sig som en filt ovanpå den kalla och ger långsamt regn.','Kommer ofta in över Sverige från Atlanten med lågtrycken.','Lågtryck, Nederbörd, Västvindsbältet, Väder'],
+['Vintersolstånd','s','När solen är uppe kortast tid på vintern, omkring 21 december.','Norra halvklotet lutar då som mest bort från solen. Dagen är kortast, och efter det blir det sakta ljusare igen.','Vintersolståndet kommer strax före jul. Då står solen i zenit över Stenbockens vändkrets.','Solen står i zenit över Stenbockens vändkrets (23,5° S), och det är polarnatt innanför norra polcirkeln.','Sommarsolstånd, Vårdagjämning, Polcirkel, Årstid'],
+['Vårdagjämning','s','Den dag på våren då jordaxeln ligger i 90 graders vinkel mot solen. Hela jorden har tolv timmar natt och tolv timmar dag.','Omkring 20 mars lutar varken norra eller södra halvklotet mot solen, så dag och natt är lika långa över hela jorden.','DAG-JÄMNING: dagen och natten blir jämnt långa.','Solen står i zenit över ekvatorn.','Sommarsolstånd, Vintersolstånd, Ekvatorn, Zenit'],
+['Väder','l','Den nederbörd, temperatur och det solsken vi har utanför fönstret just nu.','Väder ändras från timme till timme, till exempel när en solig morgon blir regn och blåst på eftermiddagen. Klimat mäts över 30 år.','Väder = NU. Klimat = 30 år.','Peka var du bor och beskriv vädret idag.','Klimat, Troposfären, Högtryck, Lågtryck'],
+['Väderstreck','g','Samlingsnamn för norr, söder, öster och väster.','Med solens position eller en kompass kan man ta ut väderstrecken och veta åt vilket håll man ska gå när man orienterar sig.','Medurs från toppen: Norr, Öster, Söder, Väster. Ramsa: ”Nu Örnar Seglar Vidare”.','Norr är uppåt på kartan. Visa alla fyra håll.','Topografisk karta, Längdgrad, Breddgrad'],
+['Vändkrets','g','Breddgraderna 23,5 grader norr och söder om ekvatorn. Norra vändkretsen heter Kräftans vändkrets, södra heter Stenbockens vändkrets.','Eftersom jordaxeln lutar 23,5 grader är vändkretsarna den nordligaste och sydligaste gränsen där solen någon gång kan stå rakt upp på himlen.','Solen VÄNDER där. Kräftan är i norr, Stenbocken i söder (K före S, som när man läser kartan uppifrån).','Kräftans: Mexiko, Sahara, Indien. Stenbockens: Brasilien, södra Afrika, Australien.','Tropikerna, Zenit, Sommarsolstånd, Polcirkel'],
+['Västvindsbältet','v','Område runt 40:e–60:e breddgraden där vindarna ofta blåser från väst. Gör att vi i Sverige ofta har vind från väst.','Sverige ligger mitt i västvindsbältet, så de flesta vindar och lågtryck kommer från Atlanten i väster med fuktig och mild havsluft.','Västvindsbältet är vädrets transportband från Atlanten till Sverige.','Bältet över Nordatlanten, Storbritannien och Skandinavien (40–60° N).','Lågtryck, Kustklimat, Golfströmmen, Varmfront, Passadvind'],
+['Zenit','s','När solen står rakt ovanför betraktaren. Solen kan bara stå i zenit i tropikerna.','När solen står i zenit (90 grader rakt upp) träffar strålarna marken rakt uppifrån. Det ger mest värme och man har ingen skugga åt sidan.','Zenit = rakt upp och ingen skugga. Händer bara mellan vändkretsarna.','Bara i tropikerna, mellan Kräftans och Stenbockens vändkrets.','Tropikerna, Vändkrets, Sommarsolstånd, Vårdagjämning'],
+['Årstid','s','Del av året. I Sverige har vi vår, sommar, höst och vinter.','Jordaxeln lutar medan jorden går ett varv runt solen. Därför ändras mängden solljus under året, och vi får fyra tydliga årstider.','Årstiderna beror på att jordaxeln LUTAR, inte på avståndet till solen.','Visa att det är sommar i Sverige när det är vinter i Australien.','Sommarsolstånd, Vintersolstånd, Vårdagjämning, Regnperiod, Monsun'],
+['Ökenspridning','n','När en öken ökar i yta på bekostnad av omgivande mark.','När boskap betar bort för mycket växter i torra områden som Sahel blåser den bördiga matjorden bort, och savann och stäpp blir öken.','Sahel = ”kanten” mot Sahara. Där kryper öknen utåt.','Sahel, bältet söder om Sahara (Mali, Niger och Tchad).','Savann, Stäpp, Torrperiod, Högtryck']
+];
+const ENKEL={"Atmosfären": "Atmosfären är luftlagret runt jorden, ungefär som skalet på en apelsin, fast mycket tunnare om man jämför med hur stor jorden är. Den består mest av kväve och syre. Den håller kvar värme, så att det inte blir iskallt på natten, och den stoppar en stor del av solens farliga UV-strålning. Längst ner är luften tjock, och ju högre upp man kommer, desto tunnare blir den. Därför är det svårt att andas på höga berg.", "Breddgrad": "Tänk dig att du skär jorden i skivor parallellt med ekvatorn. Varje skivkant är en breddgrad. Breddgraden visar hur långt norr eller söder om ekvatorn en plats ligger: 0° vid ekvatorn och 90° vid polerna. Ju högre breddgrad, desto snettare kommer solljuset. Då sprids samma solvärme ut över en större yta och det blir kallare.", "Ekvatorn": "Ekvatorn är en tänkt linje runt jordens mitt, lika långt från nordpolen som från sydpolen. Den delar jorden i norra och södra halvklotet. Här kommer solljuset nästan rakt uppifrån hela året. Därför är det varmt året runt och ingen vinter.", "Glaciär": "En glaciär bildas där det faller mer snö på vintern än det hinner smälta på sommaren. Snön trycks ihop år efter år och blir till is. När isen blir tjock och tung börjar den sakta röra sig nedför berget, ungefär som en mycket trög deg. Oftast flyttar den bara några meter eller några hundra meter per år. På vägen skrapar den berget och formar breda U-formade dalar. Inlandsis är jättestora istäcken som täcker nästan ett helt land, som på Grönland och Antarktis.", "Golfströmmen": "Golfströmmen är en varm havsström som börjar i Mexikanska golfen och går över Atlanten mot Europa. Det varma vattnet värmer luften över havet, och västvindarna blåser sedan in den milda luften över Norge och Sverige. Därför är det mycket mildare här än på andra platser lika långt norrut, till exempel i norra Kanada eller Sibirien.", "Grundvatten": "När det regnar sjunker en del av vattnet ner i marken. Det rinner genom sand, grus och sprickor i berget tills det samlas där marken är full av vatten. Det vattnet kallas grundvatten. Sand och grus fungerar som ett filter som renar vattnet, därför kan man ofta dricka det direkt från en brunn. Om man pumpar upp mer vatten än det regnar kan grundvattnet ta slut.", "Havsström": "Havsvattnet står aldrig still. Vindar som blåser över havet drar med sig ytvattnet, och kallt, salt vatten är tyngre och sjunker. Tillsammans skapar det stora strömmar som rör sig runt i världshaven. Varma strömmar från ekvatorn gör kusterna de passerar varmare, och kalla strömmar från polerna gör dem svalare.", "Högtryck": "Luft väger något och trycker på marken. Vid ett högtryck sjunker luft ner mot marken, så det blir lite mer luft som trycker. När luften sjunker blir den varmare och kan hålla mer vattenånga, så molnen löses upp. Det ger oftast klart och soligt väder: varmt på sommaren men kallt på vintern, eftersom värmen strålar ut i rymden när det inte finns några moln. Vinden blåser ut från högtrycket mot lågtryck.", "Inlandsklimat": "Land blir snabbt varmt och snabbt kallt, ungefär som sanden på stranden som är het på dagen och kall på kvällen. Långt från havet finns inget vatten som jämnar ut temperaturen. Därför blir somrarna heta och vintrarna mycket kalla. Det blir också ganska torrt, eftersom den fuktiga luften från havet ofta har regnat ut på vägen innan den kommer så långt in över land.", "Intertropiska konvergenszonen": "Vid ekvatorn värmer solen mest. Luften blir varm, stiger och bildar ett bälte med lågtryck runt jorden. Passadvindarna blåser in från båda hållen för att fylla på där luften stiger. När den fuktiga luften stiger kyls den av och bildar höga åskmoln, så det regnar nästan varje dag. ITK följer solen. Den flyttar norrut under vår sommar och söderut under vår vinter, och den tar med sig regnet.", "Klimat": "Väder är hur det är just nu. Klimat är hur det brukar vara. För att veta hur det brukar vara räknar man ut medelvärden för temperatur och nederbörd under 30 år. Då jämnas ovanligt varma, kalla eller regniga år ut. När man säger att klimatet blir varmare betyder det att genomsnittet över många år blir högre, inte att varje dag blir varmare.", "Klimatzon": "Hur varmt det är beror mest på hur mycket sol en plats får, och det beror på breddgraden. Därför ligger klimatzonerna ungefär som bälten runt jorden. Den tropiska zonen ligger närmast ekvatorn och är varm året runt. Den subtropiska zonen har varma somrar och milda vintrar och är ofta torr, till exempel Medelhavet och Sahara. Den tempererade zonen har fyra årstider, som i Sverige. Polarzonen ligger vid polerna och är kall året runt.", "Koordinat": "En koordinat är en adress på jordklotet. Man anger två tal: breddgraden, som visar hur långt norr eller söder om ekvatorn platsen ligger, och längdgraden, som visar hur långt öster eller väster om nollmeridianen den ligger. Där de två linjerna korsas finns platsen. Stockholm ligger till exempel ungefär på 59° N och 18° Ö. Så vet en GPS eller kartapp var du är.", "Kustklimat": "Vatten tar lång tid att värma upp och lång tid att kyla ner. Havet fungerar som ett värmelager. På sommaren håller det temperaturen nere, och på vintern avger det värme som det har samlat under sommaren. Därför blir skillnaden mellan sommar och vinter mindre vid kusten. Det blir också mer nederbörd, eftersom vinden från havet är fuktig.", "Lågtryck": "Vid ett lågtryck stiger luft uppåt, så det blir lite mindre luft som trycker på marken. När luften stiger kyls den av, och kall luft kan inte hålla lika mycket vattenånga. Vattenångan blir små droppar, alltså moln, och sedan regn. Luften runt omkring strömmar in mot lågtrycket, därför blåser det ofta. I Sverige kommer de flesta lågtrycken från Atlanten.", "Längdgrad": "Längdgrader är linjer som går från nordpolen till sydpolen, som klyftorna på en apelsin. De visar hur långt öster eller väster om nollmeridianen en plats ligger, från 0° till 180° åt varje håll. Jorden snurrar ett varv (360°) på 24 timmar, så 15 längdgrader motsvarar ungefär en timmes tidsskillnad. Därför finns det tidszoner.", "Meridian": "Meridian betyder samma sak som längdgrad: en linje från pol till pol. Ordet kommer från latinets ord för ”mitt på dagen”. När solen står som högst på himlen står den precis över din meridian, och då är det mitt på dagen. Alla platser på samma meridian har alltså mitt på dagen samtidigt.", "Monsun": "Land värms upp snabbare än hav. På sommaren blir Asien varmt, luften över land stiger och det bildas ett lågtryck. Då blåser fuktig luft in från Indiska oceanen och ger kraftigt regn i flera månader. På vintern blir land kallare än havet och det bildas ett högtryck över land. Då blåser vinden i stället ut mot havet. Den vinden är torr, så det blir torrperiod. Monsunregnet behövs för odlingarna, men det kan också ge översvämningar.", "Nederbörd": "Moln består av pyttesmå vattendroppar eller iskristaller som är så lätta att de svävar. När de slås ihop blir de större och tyngre, och till slut faller de. Det kallas nederbörd. Om det är varmt hela vägen ner blir det regn, och om det är kallt blir det snö. Hagel bildas i höga åskmoln där iskorn åker upp och ner och växer sig större.", "Nollmeridianen": "Man måste bestämma var man börjar räkna längdgraderna. År 1884 kom länderna överens om att det skulle vara vid observatoriet i Greenwich i London. Därför är den linjen 0°. Därifrån räknar man 180° österut och 180° västerut. På andra sidan jorden, vid 180°, möts de, och där går datumgränsen. Även tidszonerna räknas från Greenwich.", "Orkan": "En orkan behöver varmt havsvatten, minst 26–27 grader. Vattnet avdunstar och fuktig luft stiger snabbt. När vattenångan blir moln frigörs värme som får luften att stiga ännu mer, som en motor. Jordens rotation får hela stormen att snurra. I mitten finns ett lugnt ”öga”, och runt det blåser det mer än 33 meter per sekund. När orkanen kommer in över land försvagas den, eftersom den inte längre får energi från det varma havet.", "Passadvind": "Vid ekvatorn stiger varm luft. Runt 30° nord och syd sjunker luften igen och bildar högtryck. Vid marken blåser luften från högtrycken in mot ekvatorn för att fylla på. Eftersom jorden snurrar böjs vinden av. På norra halvklotet kommer den därför från nordost och på södra från sydost. Passadvindarna är mycket stadiga och blåser nästan hela tiden. Förr använde segelfartyg dem för att ta sig från Europa till Amerika.", "Polcirkel": "Polcirkeln är egentligen linjen vid 66,5° nordlig eller sydlig bredd, och området innanför den ligger närmast polen. Eftersom jordaxeln lutar 23,5° är polområdet vänt mot solen på sommaren, så solen går inte ner alls. Det kallas midnattssol. På vintern är det vänt bort från solen och solen går inte upp. Det kallas polarnatt. Ju närmare polen man kommer, desto längre varar de. Vid själva polen är det ljust i ett halvår och mörkt i ett halvår.", "Regnperiod": "Nära ekvatorn finns ingen sommar och vinter som hos oss. Där är det varmt hela året, och det som skiljer årstiderna åt är regnet. Regnet kommer när ITK, regnbältet runt ekvatorn, passerar. ITK flyttar efter solen under året. När den ligger över ett område är det regnperiod där, och när den har flyttat bort blir det torrperiod.", "Regnskog": "Regnskog finns där det är varmt och regnar mycket hela året, framför allt nära ekvatorn. Med mycket värme och vatten växer allt snabbt och tätt. Skogen växer i flera våningar: överst några jätteträd, sedan ett tätt lövtak och längst ner en skuggig och fuktig mark. Där finns fler arter än någon annanstans på jorden. Jorden är ändå ganska näringsfattig, eftersom näringen sitter i växterna. När skogen huggs ner blir marken därför snabbt dålig att odla på.", "Savann": "Savannen finns där det regnar en del av året och är torrt resten av året. Det räcker inte för tät skog, eftersom träd behöver vatten hela året. Gräs klarar torrperioden genom att vissna och sedan växa upp igen när regnet kommer. Därför blir landskapet högt gräs med enstaka träd, till exempel akacior och baobabträd. Där lever stora växtätare som zebror och elefanter och rovdjur som lejon.", "Sommarsolstånd": "Jordaxeln lutar hela tiden åt samma håll ute i rymden. Runt 21 juni är jorden på det ställe i sin bana där norra halvklotet lutar som mest mot solen. Då står solen högst på himlen och är uppe längst hos oss, så det är årets längsta dag. Samtidigt är det vintersolstånd på södra halvklotet. Efter det blir dagarna kortare igen.", "Stäpp": "Stäppen finns där det regnar ännu mindre än på savannen, men inte så lite som i en öken. Det räcker inte för träd, men gräs och låga buskar klarar sig. Stäpper ligger ofta långt in på kontinenterna där det är inlandsklimat, till exempel i Kazakstan och Mongoliet, med heta somrar och kalla vintrar. Marken är ofta bördig och används för att odla spannmål och för betande djur.", "Topografisk karta": "En vanlig karta är platt och visar inte hur högt det är. En topografisk karta visar höjder med höjdkurvor, alltså linjer som binder ihop alla punkter på samma höjd över havet. Tänk dig att du skär ett berg i lika tjocka skivor och ritar kanten på varje skiva sett ovanifrån. Där kurvorna ligger tätt är det brant, och där de ligger glest är det flackt. Ofta visar man också höjder med färger, till exempel grönt för lågland och brunt för berg.", "Torrperiod": "Torrperioden är den del av året då ITK, regnbältet, ligger långt bort. Då kommer nästan inget regn på flera månader. Floder och vattenhål krymper, gräset gulnar och många djur vandrar för att hitta vatten och bete, som gnuerna i Östafrika. Växter och djur är anpassade för att klara torkan tills regnet kommer tillbaka.", "Tromb": "En tromb är en snurrande luftpelare som går från ett åskmoln ner till marken. Den bildas när varm, fuktig luft stiger snabbt i ett kraftigt åskväder och vindarna på olika höjder blåser åt olika håll, så att luften börjar rotera. Tromber är mycket mindre än orkaner och varar oftast bara några minuter, men vinden kan bli mycket stark.", "Tropikerna": "Tropikerna är bältet runt jorden mellan Kräftans vändkrets (23,5° N) och Stenbockens vändkrets (23,5° S). Det är det enda området där solen någon gång under året står rakt upp på himlen, i zenit. Eftersom solen alltid står högt är det varmt året runt och det finns ingen kall vinter. I stora delar av tropikerna är det i stället regnet som delar in året i regnperiod och torrperiod.", "Troposfären": "Troposfären är det nedersta lagret i atmosfären. Den går ungefär 10–15 km upp: lägre vid polerna och högre vid ekvatorn. Nästan all luft och vattenånga finns här, därför bildas moln, regn och vind här. Ju högre upp i troposfären man kommer, desto kallare blir det, ungefär 6–7 grader kallare per kilometer. Därför kan det ligga snö på höga berg även i tropikerna. Stora flygplan flyger ofta högst upp i troposfären eller strax ovanför, över det mesta av vädret.", "Tyfon": "En tyfon är samma sorts storm som en orkan. Den bildas på samma sätt, över varmt hav där fuktig luft stiger och börjar snurra. Det är bara namnet som beror på var stormen finns: i Atlanten säger man orkan och i västra Stilla havet, nära Asien, säger man tyfon. Ert material säger att den heter tyfon även i Indiska oceanen. Där används också ordet cyklon.", "Varmfront": "En front är gränsen mellan en varm och en kall luftmassa. Vid en varmfront är det den varma luften som rör sig framåt. Varm luft är lättare, så den glider upp över den kalla luften som i en lång backe. När den stiger kyls den av och det bildas moln. Först syns tunna slöjmoln högt upp, sedan blir molnen tjockare och lägre, och till sist kommer ett jämnt regn som kan hålla på i många timmar. Efteråt blir det varmare. Motsatsen är en kallfront, där kall luft tränger undan varm luft. Den ger kortare och kraftigare skurar.", "Vintersolstånd": "Runt 21 december lutar norra halvklotet som mest bort från solen. Solen står då väldigt lågt på himlen hos oss och är uppe kortast tid, så det är årets kortaste dag. Norr om polcirkeln går solen inte upp alls. Samtidigt är det mitt i sommaren i till exempel Australien. Efter vintersolståndet blir dagarna längre igen.", "Vårdagjämning": "Två gånger om året, runt 20 mars (vårdagjämning) och runt 23 september (höstdagjämning), lutar varken norra eller södra halvklotet mot solen. Då står solen rakt över ekvatorn och solljuset delas lika mellan norra och södra halvklotet. Hela jorden får ungefär 12 timmar dag och 12 timmar natt. Efter vårdagjämningen blir dagarna längre än nätterna hos oss.", "Väder": "Väder är hur det är ute just nu eller de närmaste dagarna: temperatur, sol eller moln, vind och nederbörd. Vädret ändras hela tiden eftersom högtryck och lågtryck flyttar sig. Meteorologer gör väderprognoser för de närmaste dagarna. Klimat är i stället genomsnittet av vädret under 30 år.", "Väderstreck": "De fyra huvudväderstrecken är norr, öster, söder och väster. På en karta är norr nästan alltid uppåt. Solen kan hjälpa dig: den går upp ungefär i öster, står i söder mitt på dagen (i Sverige) och går ner ungefär i väster. En kompassnål pekar mot norr. Mellan huvudväderstrecken finns till exempel nordost och sydost, och därför heter vindarna nordostpassaden och sydostpassaden.", "Vändkrets": "Eftersom jordaxeln lutar 23,5° flyttar sig den plats där solen står rakt uppe på himlen under året. Runt 21 juni har den kommit så långt norrut den kan, till Kräftans vändkrets (23,5° N). Sedan vänder den och flyttar söderut. Runt 21 december når den Stenbockens vändkrets (23,5° S) och vänder igen. Därför heter de vändkretsar. Utanför dem står solen aldrig i zenit.", "Västvindsbältet": "Mellan ungefär 40 och 60 graders bredd blåser vindarna oftast från väster. Det beror på att luft strömmar från högtrycken vid 30° mot lågtrycken längre mot polerna och böjs av österut av jordens rotation. Sverige ligger i det här bältet. Därför kommer vädret oftast från Atlanten: lågtryck med regn och blåst och mild, fuktig havsluft. Det är också därför västkusten får mer regn än östkusten.", "Zenit": "Zenit är punkten på himlen rakt ovanför ditt huvud. När solen står i zenit kommer ljuset rakt uppifrån, och då samlas värmen på en liten yta. Det blir väldigt varmt och man har nästan ingen skugga. Det kan bara hända mellan vändkretsarna. I Sverige står solen aldrig i zenit. Även på midsommar står den som högst ungefär halvvägs upp på himlen.", "Årstid": "Många tror att det är sommar när jorden är närmast solen, men så är det inte. Jorden är faktiskt närmast solen i början av januari! Årstiderna beror på att jordaxeln lutar. När norra halvklotet lutar mot solen kommer ljuset mer rakt och dagarna blir längre, och då är det sommar hos oss. När det lutar bort kommer ljuset snett och dagarna blir korta, och då är det vinter. Därför har södra halvklotet sommar när vi har vinter. Nära ekvatorn märks lutningen knappt. Där är årstiderna i stället regnperiod och torrperiod.", "Ökenspridning": "Ökenspridning betyder att mark i torra områden blir så förstörd att den blir öken. Det händer framför allt i gränsområden som Sahel, söder om Sahara. Orsakerna är både naturliga och mänskliga: långa torrperioder och klimatförändringar, men också att för många djur betar, att man hugger ner träd och buskar till ved och att man odlar för hårt. Utan växter som håller fast jorden blåser den bördiga matjorden bort, och då kan nästan inget växa. Man kan motverka det genom att plantera träd och låta marken vila."};
+const D=RAW.map(a=>({n:a[0],t:a[1],d:a[2],e:a[3],m:a[4],k:a[5],l:a[6].split(',').map(s=>s.trim()),f:ENKEL[a[0]]||''}));
+const SOL="Sommar- och vintersolstånd",OM={"Ekvatorn": {"r": ["Högtryck", "Lågtryck", "Klimat", "Klimatzon", "Nederbörd", "Sommar- och vintersolstånd"], "s": "s. 12", "h": ["Vid ekvatorn står solen nästan rakt upp på himlen året runt", "solstrålarna värmer en liten yta väldigt mycket", "den varma, fuktiga luften blir lätt och stiger", "det bildas ett bälte av lågtryck runt jorden", "luften kyls högre upp och det bildas moln och nederbörd nästan varje dag", "varmt och blött året runt ger regnskog"], "x": "Amazonas i Brasilien och Kongo i Afrika ligger vid ekvatorn. Där regnar det nästan varje dag och det växer regnskog."}, "Havsström": {"r": ["Kustklimat", "Inlandsklimat", "Klimat", "Väder", "Årstid"], "s": "s. 109", "h": ["Vindar driver ytvattnet framåt, och skillnader i temperatur och salthalt får vatten att sjunka eller strömma", "varmt vatten flyttas från ekvatorn mot polerna och kallt vatten tillbaka", "det varma havet värmer upp luften ovanför", "vinden blåser in den milda havsluften över land", "kusten får mildare vintrar och ett kustklimat"], "x": "Golfströmmen gör att Norges hamnar är isfria på vintern, medan det är mycket kallare i norra Kanada på samma breddgrad."}, "Högtryck": {"r": ["Lågtryck", "Ekvatorn", "Monsun", "Klimatzon", "Nederbörd", "Troposfären", "Väder"], "s": "s. 101", "h": ["Luft högt upp i troposfären kyls av och blir tyngre", "den sjunker mot marken så att lufttrycket vid marken ökar", "luften värms upp när den sjunker och kan då hålla mer vattenånga", "molnen löses upp och det blir klart, torrt och oftast vindstilla", "på sommaren blir det varmt, på vintern strålar värmen ut och det blir kallt", "luften blåser ut från högtrycket mot områden med lågtryck"], "x": "Runt 30° nord ligger högtryck nästan hela året, och därför är Sahara en öken. I Sverige ger ett högtryck på vintern klara och mycket kalla dagar."}, "Inlandsklimat": {"r": ["Kustklimat", "Havsström", "Väder", "Klimat", "Årstid"], "s": "s. 110", "h": ["Land värms upp och kyls ner mycket snabbare än vatten", "långt inne på en kontinent finns inget hav som jämnar ut temperaturen", "somrarna blir varma och vintrarna mycket kalla", "fuktig havsluft har ofta regnat ut innan den når så långt in över land", "det blir ganska lite nederbörd, och växtligheten blir ofta stäpp"], "x": "I Sibirien i Ryssland kan det bli över +30 grader på sommaren och under −40 grader på vintern."}, "Klimat": {"r": ["Väder", "Klimatzon", "Lågtryck", "Högtryck", "Savann", "Stäpp", "Regnskog", "Zenit"], "s": "s. 106", "h": ["Solen värmer jorden olika mycket: mest vid ekvatorn där solen kan stå i zenit, minst vid polerna", "temperaturskillnaderna skapar högtryck, lågtryck och vindar", "nederbörden hamnar därför olika mycket på olika platser", "vädret under 30 år ger varje plats ett klimat, och platser med liknande klimat bildar klimatzoner", "klimatet bestämmer naturen: regnskog, savann, stäpp eller öken"], "x": "Medelhavsområdet har varma och torra somrar, medan Sverige har fyra tydliga årstider och regn under hela året."}, "Klimatzon": {"r": ["Väder", "Lågtryck", "Högtryck", "Savann", "Stäpp", "Regnskog", "Zenit"], "s": "s. 117", "h": ["Breddgraden avgör hur högt solen står på himlen", "mest solenergi når ekvatorn, där solen kan stå i zenit, och minst når polerna", "jorden delas därför in i fyra bälten: tropiska, subtropiska, tempererade och polarzonen", "i varje zon skapar sol, högtryck och lågtryck en viss typ av väder och nederbörd", "det ger olika natur: regnskog och savann i den tropiska zonen, öknar i den subtropiska, lövskog och barrskog i den tempererade och is och tundra i polarzonen"], "x": "Brasilien ligger i den tropiska zonen, Sverige i den tempererade och Grönland i polarzonen."}, "Kustklimat": {"r": ["Inlandsklimat", "Havsström", "Väder", "Högtryck", "Lågtryck"], "s": "s. 110", "h": ["Havet värms upp och kyls ner mycket långsamt", "på sommaren håller havet temperaturen nere, på vintern avger det värme som det har sparat", "vinden, i Sverige oftast från väster, blåser in havsluften över land", "det blir svala somrar och milda vintrar", "havsluften är fuktig och lågtrycken från havet ger mer nederbörd"], "x": "Bergen i Norge har milda vintrar men är en av Europas regnigaste städer, eftersom lågtrycken kommer in från Atlanten."}, "Lågtryck": {"r": ["Högtryck", "Ekvatorn", "Monsun", "Klimatzon", "Nederbörd", "Troposfären", "Väder"], "s": "s. 101", "h": ["Solen värmer upp marken och havet", "den varma, fuktiga luften blir lätt och stiger uppåt i troposfären", "när luften stiger minskar lufttrycket vid marken", "högt upp kyls luften, och vattenångan blir till moln och nederbörd", "luft från sidorna strömmar in och fyller ut, därför blir det blåsigt"], "x": "På hösten för västvindsbältet in många lågtryck från Atlanten till Göteborg och västkusten. Därför är höstarna där ofta regniga och blåsiga."}, "Monsun": {"r": ["Högtryck", "Lågtryck", "Nederbörd", "Väder", "Årstid"], "s": "s. 108", "h": ["På sommaren värms land upp snabbare än havet", "det bildas ett lågtryck över Asien", "fuktig luft blåser in från Indiska oceanen, stiger och kyls", "det blir kraftigt regn i flera månader, alltså en regnperiod", "på vintern är land kallare än havet, det bildas ett högtryck över land och torr vind blåser ut mot havet", "det ger torka, och året delas in i regnperiod och torrperiod"], "x": "I Indien och Bangladesh behövs monsunregnet för att risodlingarna ska ge en bra skörd, men för mycket regn kan ge stora översvämningar."}, "Nederbörd": {"r": ["Högtryck", "Lågtryck", "Väder", "Årstid"], "s": "s. 102–103", "h": ["Solen värmer vatten i hav och sjöar, och vattnet avdunstar till vattenånga", "den varma, fuktiga luften stiger, till exempel i ett lågtryck", "högre upp i troposfären kyls luften och vattenångan blir till droppar eller iskristaller, alltså moln", "dropparna slås ihop och blir så tunga att de faller som regn, snö eller hagel", "vattnet rinner tillbaka till havet eller blir grundvatten, och kretsloppet börjar om"], "x": "Västkusten får mer nederbörd än östkusten, eftersom lågtrycken kommer in från Atlanten och regnar ut när de når land."}, "Regnskog": {"r": ["Högtryck", "Lågtryck", "Nederbörd", "Väder", "Ekvatorn", "Zenit", "Klimatzon"], "s": "s. 118–119", "h": ["Vid ekvatorn står solen i zenit eller nästan i zenit hela året", "den starka värmen får fuktig luft att stiga, och det bildas lågtryck", "luften kyls och det blir moln och regn nästan varje dag", "när det är varmt och blött året runt växer växterna snabbt och tätt i flera våningar", "det ger enormt många arter, men jorden är näringsfattig, så om skogen huggs ner blir marken snabbt dålig"], "x": "Amazonas i Brasilien är världens största regnskog."}, "Savann": {"r": ["Stäpp", "Regnskog", "Ekvatorn", "Väder", "Klimat", "Nederbörd", "Klimatzon"], "s": "s. 120–121", "h": ["Regnbältet vid ekvatorn flyttar norrut och söderut med solen under året", "en bit från ekvatorn regnar det därför bara en del av året: det blir regnperiod och torrperiod", "det är för torrt för tät skog men tillräckligt för gräs, som vissnar på torrperioden och växer upp igen när regnet kommer", "landskapet blir högt gräs med enstaka träd", "stora flockar av gräsätare vandrar efter regnet och det nya gräset"], "x": "I Serengeti i Tanzania vandrar miljontals gnuer varje år för att följa regnet och det färska gräset."}, "Stäpp": {"r": ["Savann", "Regnskog", "Ekvatorn", "Väder", "Klimat", "Nederbörd", "Klimatzon"], "s": "s. 127", "h": ["Längre från havet eller längre från ekvatorn blir det mindre nederbörd, ofta på grund av inlandsklimat eller högtryck", "det regnar för lite för att träd ska klara sig, men mer än i en öken", "tåligt gräs och låga buskar växer", "marken används till bete och odling av spannmål", "om marken överbetas eller torkar kan den bli öken"], "x": "I Mongoliet lever många nomader av att låta sina djur beta på stäppen."}, "Troposfären": {"r": ["Väder", "Högtryck", "Lågtryck", "Nederbörd"], "s": "s. 99", "h": ["Solen värmer marken, och marken värmer luften närmast sig", "varm luft stiger och kyls ungefär 6–7 grader per kilometer", "vattenångan i luften blir till moln och nederbörd", "luft som strömmar mellan högtryck och lågtryck ger vind", "allt detta, alltså vädret, händer i troposfären eftersom nästan all luft och vattenånga finns där"], "x": "Kilimanjaro i Tanzania ligger nära ekvatorn men har snö på toppen, eftersom det blir kallare ju högre upp i troposfären man kommer."}, "Sommar- och vintersolstånd": {"r": ["Ekvatorn", "Väder", "Zenit", "Årstid"], "s": "s. 13", "h": ["Jordaxeln lutar 23,5 grader", "när jorden går runt solen lutar norra halvklotet mot solen i juni och bort från solen i december", "runt 21 juni står solen högt och dagarna är långa, och vi får sommar. Solen står då i zenit över Kräftans vändkrets", "runt 21 december står solen lågt och dagarna är korta, och vi får vinter", "växlingen mellan dem ger oss årstiderna, och på södra halvklotet är det tvärtom"], "x": "I Kiruna är det midnattssol vid sommarsolståndet och polarnatt vid vintersolståndet. När vi har vintersolstånd är det sommar i Australien."}, "Väder": {"r": ["Troposfären", "Ekvatorn", "Zenit", "Årstid", "Monsun"], "s": "s. 99", "h": ["Solen värmer jorden olika mycket", "i troposfären bildas högtryck och lågtryck", "luften strömmar från högtryck mot lågtryck, och det blir vind", "lågtryck ger moln och nederbörd, högtryck ger klart väder", "högtrycken och lågtrycken flyttar sig, så vädret ändras från dag till dag", "vädret under 30 år blir till en plats klimat"], "x": "När ett lågtryck från Atlanten kommer in över Göteborg kan en solig morgon bli en regnig och blåsig eftermiddag."}, "Zenit": {"r": ["Ekvatorn", "Sommar- och vintersolstånd", "Regnskog", "Högtryck", "Lågtryck"], "s": "s. 13", "h": ["Mellan vändkretsarna kan solen stå rakt upp på himlen", "solstrålarna träffar då en liten yta och värmer maximalt", "luften värms upp och stiger, och det bildas lågtryck", "det blir moln och kraftigt regn där solen står i zenit, och därför följer regnperioden solen", "det förklarar varför det finns regnskog vid ekvatorn och savann med regnperiod lite längre bort"], "x": "I Kenya kan solen stå i zenit, men i Sverige står den som högst ungefär halvvägs upp på himlen, även på midsommar."}, "Årstid": {"r": ["Ekvatorn", "Sommar- och vintersolstånd", "Väder", "Klimatzon"], "s": "s. 12–13", "h": ["Jordaxeln lutar 23,5 grader medan jorden går ett varv runt solen", "solens höjd på himlen och dagens längd ändras under året", "i den tempererade zonen ger det fyra tydliga årstider: vår, sommar, höst och vinter", "vid ekvatorn ändras solens höjd lite, så det är varmt året runt och årstiderna blir i stället regnperiod och torrperiod", "vid polerna blir det midnattssol på sommaren och polarnatt på vintern"], "x": "Sverige har fyra årstider, medan Indien har en regnperiod med monsunregn på sommaren och en torrperiod på vintern."}};
+D.push({n:SOL,t:'s',d:"Vid sommarsolståndet är solen uppe som längst på sommaren, omkring 21 juni. Vid vintersolståndet är solen uppe som kortast tid på vintern, omkring 21 december.",e:"Vid sommarsolståndet lutar norra halvklotet som allra mest mot solen, vilket ger årets längsta dag och ljusaste natt. Vid vintersolståndet lutar norra halvklotet som mest bort från solen, så dagen är som kortast och efter det börjar det sakta bli ljusare igen.",m:"Midsommar = solen högst och dagen längst. Strax före jul = solen lägst och dagen kortast. Två ”vändpunkter” på året.",k:"Sommarsolstånd: solen i zenit över Kräftans vändkrets och midnattssol norr om polcirkeln. Vintersolstånd: solen i zenit över Stenbockens vändkrets och polarnatt norr om polcirkeln.",l:[],f:"Jordaxeln lutar hela tiden åt samma håll ute i rymden. Runt 21 juni lutar norra halvklotet som mest mot solen. Då står solen högst och är uppe längst hos oss, så det är årets längsta dag. Runt 21 december lutar det som mest bort från solen. Då står solen lägst och dagen är kortast. På södra halvklotet är det tvärtom.",omOnly:true});
+{const h=D.find(x=>x.n==='Havsström');h.d='Vatten som rör sig efter vissa mönster i världshaven.';
+ const a=D.find(x=>x.n==='Årstid');a.d='Del av ett år. I Sverige och den tempererade zonen är det vår, sommar, höst och vinter.';
+ const k=D.find(x=>x.n==='Klimat');k.e+=' Klimatet skapas av många saker, men framför allt av att solen värmer upp olika delar av jorden olika mycket.';}
+D.forEach(x=>{if(OM[x.n])x.om=OM[x.n]});
+const by=Object.fromEntries(D.map(x=>[x.n,x]));
+let om=true;try{om=localStorage.getItem('geo-mode')!=='alla'}catch(e){}
+const list=()=>om?D.filter(x=>x.om):D.filter(x=>!x.omOnly);
+let st={};try{st=JSON.parse(localStorage.getItem('geo-krafter')||'{}')||{}}catch(e){st={}}
+const save=()=>{try{localStorage.setItem('geo-krafter',JSON.stringify(st))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const chip=n=>by[n]?`<button class="chip" data-open="${esc(n)}">${esc(n)}</button>`:'';
+const stTxt=n=>st[n]==='ok'?'<span class="st ok">Sitter</span>':st[n]==='ova'?'<span class="st ova">Öva mer</span>':'<span class="hint">Ej övad</span>';
+
+function progress(){
+ const LL=list(),ok=LL.filter(x=>st[x.n]==='ok').length,ova=LL.filter(x=>st[x.n]==='ova').length,N=LL.length;
+ $('bar').innerHTML=`<i style="width:${ok/N*100}%;background:#5fd39a"></i><i style="width:${ova/N*100}%;background:#ff8a6e"></i>`;
+ $('progTxt').textContent=`${ok} av ${N} sitter · ${ova} att öva mer på`;
+ document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.mode==='om')===om));
+}
+function setSt(n,v){st[n]=v;save();progress();renderGrid()}
+
+/* dialog */
+const dlg=$('dlg');
+const chain=x=>`<ol class="chain">${x.om.h.map(t=>`<li>${esc(t)}</li>`).join('')}</ol>`;
+function openD(n){const x=by[n];if(!x)return;
+ $('dlgBody').style.setProperty('--c',T[x.t].c);
+ $('dlgBody').innerHTML=`<button class="mini x" id="dx">Stäng</button><span class="tag" style="--c:${T[x.t].c}">${esc(T[x.t].n)}</span>
+ <h2 style="margin-top:6px">${esc(x.n)}</h2>
+ <section><h4>Skolans förklaring</h4><p>${esc(x.d)}</p></section>
+ <section><h4>Förklarat enkelt</h4><p>${esc(x.f)}</p></section>
+ <section><h4>Exempel</h4><p>${esc(x.e)}</p></section>
+ <section><h4>Minnesknep</h4><p>${esc(x.m)}</p></section>
+ <section><h4>Var på jorden</h4><p>${esc(x.k)}</p></section>
+ ${svar[x.n]?`<section><h4>Ditt senaste skrivna svar</h4><p class="mine">${esc(svar[x.n])}</p></section>`:''}
+ ${x.om?`<section><h4>Händelsekedja (för A-nivå)</h4>${chain(x)}</section><section><h4>Konkret exempel</h4><p>${esc(x.om.x)}</p></section>
+ <section><h4>Lärarens kopplade begrepp</h4><p>${x.om.r.map(chip).join('')}</p></section><section><h4>Läroboken</h4><p>${esc(x.om.s)}</p></section>`:''}
+ ${x.l.length?`<section><h4>${x.om?'Fler kopplingar':'Hänger ihop med'}</h4><p>${x.l.map(chip).join('')}</p></section>`:''}
+ <section class="row"><button class="btn ok" data-set="ok" data-n="${esc(x.n)}">Sitter</button><button class="btn bad" data-set="ova" data-n="${esc(x.n)}">Öva mer</button><span>${stTxt(x.n)}</span></section>`;
+ if(!dlg.open){try{dlg.showModal()}catch(e){dlg.setAttribute('open','')}}
+ $('dx').focus();
+}
+dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
+document.addEventListener('click',e=>{
+ const o=e.target.closest('[data-open]');if(o){openD(o.dataset.open);return}
+ const s=e.target.closest('[data-set]');if(s){setSt(s.dataset.n,s.dataset.set);if(dlg.open)openD(s.dataset.n);if(s.closest('#stage'))rateDone(s.dataset.set);return}
+ if(e.target.id==='dx')dlg.close();
+});
+
+/* tabs */
+const tabs=[...document.querySelectorAll('nav [data-v]')];
+tabs.forEach(b=>b.addEventListener('click',()=>{
+ tabs.forEach(t=>t.setAttribute('aria-selected',t===b));
+ ['spel','prov','kort','quiz','samband'].forEach(v=>$('v-'+v).hidden=v!==b.dataset.v);
+}));
+
+/* provdragning */
+let drawn=[],timer=null,sec=0;
+function draw(){
+ let pool=list();
+ if($('weak').checked){const w=pool.filter(x=>st[x.n]!=='ok');if(w.length>=3)pool=w}
+ drawn=shuffle(pool).slice(0,3);
+ $('stage').hidden=true;
+ $('slots').innerHTML=drawn.map((x,i)=>`<button class="slot" data-pick="${i}"><span class="tag" style="--c:${T[x.t].c}">${esc(T[x.t].n)}</span><span class="nm">${esc(x.n)}</span><span class="hint">Välj det här</span></button>`).join('');
+}
+function stopT(){clearInterval(timer);timer=null}
+function fmt(s){return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+let svar={};try{svar=JSON.parse(localStorage.getItem('geo-svar')||'{}')||{}}catch(e){svar={}}
+const saveSvar=()=>{try{localStorage.setItem('geo-svar',JSON.stringify(svar))}catch(e){}};
+const stem=n=>{const w=n.toLowerCase();return w.length>7?w.slice(0,w.length-2):w};
+function pick(i){
+ const x=drawn[i];
+ [...$('slots').children].forEach((b,j)=>b.classList.toggle('pick',j===i));
+ const g=$('stage');g.hidden=false;g.classList.add('write');g.style.setProperty('--c',T[x.t].c);
+ const prev=svar[x.n];
+ g.innerHTML=`<div><span class="tag" style="--c:${T[x.t].c}">${esc(T[x.t].n)}</span><div class="big">${esc(x.n)}</div>
+ <p class="hint" style="margin-top:-6px">Skriv: vad det är, varför det händer, ett exempel och hur det hänger ihop med andra begrepp.</p>
+ <textarea id="txt" placeholder="${esc(x.n)} är …" aria-label="Din förklaring av ${esc(x.n)}"></textarea>
+ <div class="wc" id="wc">0 ord</div>
+ <div class="row"><button class="btn" id="show">Klar – jämför med facit</button></div></div>
+ <div class="facit" id="facit" hidden></div>`;
+ const ta=$('txt');ta.oninput=()=>{const n=(ta.value.trim().match(/\S+/g)||[]).length;$('wc').textContent=n+' ord'+(n&&n<40?' – försök skriva lite mer':'')};
+ $('show').onclick=()=>{
+  const t=ta.value.trim(),lo=t.toLowerCase();
+  if(t){svar[x.n]=t;saveSvar()}
+  const used=D.filter(y=>y.n!==x.n&&!y.omOnly&&lo.includes(stem(y.n))).map(y=>y.n);
+  if(x.n!==SOL&&lo.includes('solstånd'))used.push('solstånd');
+  const causes=(lo.match(/eftersom|därför|beror på|leder till|på grund av|vilket gör|vilket ger|så att|då bildas|när .{3,40}(så|blir|bildas)/g)||[]).length;
+  const ex=/till exempel|t\.ex|exempelvis|ett exempel|sverige|göteborg|stockholm|kiruna|västkusten|norge|bergen|indien|bangladesh|afrika|sahara|brasilien|amazonas|kongo|ryssland|sibirien|mongoliet|asien|atlanten|medelhavet|kenya|tanzania|serengeti|australien|europa|grönland|japan|kanada|kilimanjaro|indonesien|kina/.test(lo);
+  const words=(t.match(/\S+/g)||[]).length;
+  const ck=(ok,txt)=>`<li>${ok?'<b>✓</b>':'○'} ${txt}</li>`;
+  const auto=`<ul class="checks found">
+   <li><b class="lv">E</b></li>${ck(words>=25,'Egna ord ('+words+' ord)')}${ck(used.length>=1,'Kopplar till minst ett annat begrepp')}
+   <li><b class="lv">C</b></li>${ck(used.length>=3,'Använder flera geografiska begrepp: '+(used.length?used.map(esc).join(', '):'inga än'))}${ck(causes>=1,'Förklarar hur det hänger ihop i en process (eftersom, därför, leder till …)')}
+   <li><b class="lv">A</b></li>${ck(causes>=3,'En händelsekedja från början till slut: orsak → konsekvens i flera steg')}${ck(ex,'Ett konkret exempel från verkligheten (en plats eller händelse)')}</ul>
+   <p class="hint" style="margin-top:-6px">Snabbkollen letar bara efter ord. Den kan inte avgöra om förklaringen stämmer, så det gör läraren. Jämför själv med händelsekedjan nedan.</p>`;
+  $('facit').innerHTML=`${t?`<p style="margin:0 0 6px"><b>Ditt svar</b></p><div class="mine">${esc(t)}</div>`:prev?`<p style="margin:0 0 6px"><b>Ditt förra svar</b></p><div class="mine">${esc(prev)}</div>`:''}
+  <p style="margin:0 0 6px"><b>Snabbkoll</b></p>${auto}
+  <dl><dt>Skolans förklaring</dt><dd>${esc(x.d)}</dd><dt>Förklarat enkelt</dt><dd>${esc(x.f)}</dd><dt>Exempel</dt><dd>${esc(x.e)}</dd>
+  ${x.om?`<dt>Händelsekedja (A)</dt><dd>${chain(x)}</dd><dt>Konkret exempel</dt><dd>${esc(x.om.x)}</dd><dt>Lärarens kopplingar</dt><dd>${x.om.r.map(chip).join('')}</dd><dt>Läroboken</dt><dd>${esc(x.om.s)}</dd>`:`<dt>Bra att koppla till</dt><dd>${x.l.map(chip).join('')}</dd>`}<dt>Var på jorden</dt><dd>${esc(x.k)}</dd><dt>Minnesknep</dt><dd>${esc(x.m)}</dd></dl>
+  <p style="margin:0 0 8px"><b>Hur gick det?</b> Fick du med vad det är, varför, ett exempel och kopplingar?</p>
+  <div class="row"><button class="btn ok" data-set="ok" data-n="${esc(x.n)}">Jag fick med allt</button><button class="btn bad" data-set="ova" data-n="${esc(x.n)}">Behöver öva mer</button></div>
+  <p class="hint" id="rated"></p>`;
+  $('facit').hidden=false;$('facit').scrollIntoView({behavior:'smooth',block:'nearest'})};
+ g.scrollIntoView({behavior:'smooth',block:'nearest'});ta.focus({preventScroll:true});
+}
+function rateDone(v){const r=$('rated');if(r)r.textContent=v==='ok'?'Bra jobbat! Dra tre nya kort.':'Markerat. Det kommer oftare om du kryssar i ”Dra helst begrepp jag inte kan än”.'}
+$('draw').onclick=draw;
+$('slots').addEventListener('click',e=>{const b=e.target.closest('[data-pick]');if(b)pick(+b.dataset.pick)});
+$('slots').innerHTML=[0,1,2].map(()=>'<div class="slot back" aria-hidden="true">?</div>').join('');
+
+/* kortlek */
+let fT='alla',fS='alla',flip=new Set();
+$('tf').innerHTML=`<button data-t="alla" aria-pressed="true">Alla teman</button>`+Object.entries(T).map(([k,v])=>`<button data-t="${k}" aria-pressed="false">${esc(v.n)}</button>`).join('');
+$('sf').innerHTML=[['alla','Alla'],['ej','Ej övade'],['ova','Öva mer'],['ok','Sitter']].map(([k,v],i)=>`<button data-s="${k}" aria-pressed="${i===0}">${v}</button>`).join('');
+$('tf').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;fT=b.dataset.t;[...$('tf').children].forEach(c=>c.setAttribute('aria-pressed',c===b));renderGrid()};
+$('sf').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;fS=b.dataset.s;[...$('sf').children].forEach(c=>c.setAttribute('aria-pressed',c===b));renderGrid()};
+$('q').oninput=renderGrid;
+function renderGrid(){
+ const q=$('q').value.trim().toLowerCase();
+ const L=list().filter(x=>(fT==='alla'||x.t===fT)&&(fS==='alla'||(fS==='ej'?!st[x.n]:st[x.n]===fS))&&(!q||x.n.toLowerCase().includes(q)));
+ $('grid').innerHTML=L.length?L.map(x=>{const f=flip.has(x.n);return `<div class="card" style="--c:${T[x.t].c}">
+  <button class="face" data-flip="${esc(x.n)}" aria-label="Vänd kortet ${esc(x.n)}">
+  <span class="tag" style="--c:${T[x.t].c}">${esc(T[x.t].n)}</span><h3>${esc(x.n)}</h3>
+  ${f?`<p>${esc(x.d)}</p><p class="hint">${esc(x.m)}</p><p class="hint">Tryck på ”Mer” för en enkel förklaring.</p>`:`<p class="hint">Förklara högt och klicka sedan för att vända.</p>`}</button>
+  <div class="foot">${stTxt(x.n)}<span class="row" style="gap:6px"><button class="mini" data-set="ok" data-n="${esc(x.n)}">Sitter</button><button class="mini" data-set="ova" data-n="${esc(x.n)}">Öva</button><button class="mini" data-open="${esc(x.n)}">Mer</button></span></div></div>`}).join('')
+ :'<p class="lead">Inga begrepp matchar. Byt filter eller sökning.</p>';
+}
+$('grid').addEventListener('click',e=>{const b=e.target.closest('[data-flip]');if(!b)return;const n=b.dataset.flip;flip.has(n)?flip.delete(n):flip.add(n);renderGrid()});
+
+/* quiz */
+let qs={r:0,n:0};
+function quiz(){
+ const P=list(),x=P[Math.floor(Math.random()*P.length)];
+ const same=shuffle(P.filter(y=>y.t===x.t&&y.n!==x.n)),other=shuffle(P.filter(y=>y.t!==x.t));
+ const opts=shuffle([x,...same.slice(0,2),...other].slice(0,4));
+ $('quiz').innerHTML=`<div class="row" style="justify-content:space-between"><span class="tag" style="--c:${T[x.t].c}">${esc(T[x.t].n)}</span><b>${qs.r} rätt av ${qs.n}</b></div>
+ <p class="qdef">”${esc(x.d)}”</p><div class="opts">${opts.map(o=>`<button data-a="${esc(o.n)}">${esc(o.n)}</button>`).join('')}</div>
+ <div id="qres" hidden style="margin-top:16px"><p id="qmsg" style="font-weight:700;margin:0 0 6px"></p><p style="margin:0 0 12px">${esc(x.f)}</p><button class="btn" id="qnext">Nästa fråga</button></div>`;
+ $('quiz').querySelector('.opts').onclick=e=>{const b=e.target.closest('[data-a]');if(!b||!$('qres').hidden)return;
+  const ok=b.dataset.a===x.n;qs.n++;if(ok)qs.r++;
+  $('quiz').querySelectorAll('[data-a]').forEach(c=>{if(c.dataset.a===x.n)c.classList.add('right');else if(c===b)c.classList.add('wrong')});
+  $('qmsg').textContent=ok?'Rätt!':'Inte riktigt. Det var '+x.n+'.';$('qres').hidden=false;$('qnext').onclick=quiz;$('qnext').focus()};
+}
+quiz();
+
+/* samband: glob */
+function globe(){
+ const cx=300,cy=235,R=195,rad=d=>d*Math.PI/180;
+ const y=l=>cy-R*Math.sin(rad(l)),hw=l=>R*Math.cos(rad(l));
+ const lat=(l,c,dash)=>`<ellipse cx="${cx}" cy="${y(l)}" rx="${hw(l)}" ry="${hw(l)*.13}" fill="none" stroke="${c}" stroke-width="${l===0?3:2}" ${dash?'stroke-dasharray="7 5"':''}/>`;
+ const rect=(a,b,f)=>`<rect x="${cx-R}" y="${y(a)}" width="${2*R}" height="${y(b)-y(a)}" fill="${f}"/>`;
+ const arrow=(x1,y1,x2,y2,c)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="3" marker-end="url(#ah${c.slice(1)})"/>`;
+ const C=['#ffffff','#7fe0e0'];
+ let s=`<defs>${C.map(c=>`<marker id="ah${c.slice(1)}" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0,0L10,5L0,10z" fill="${c}"/></marker>`).join('')}
+ <radialGradient id="gl" cx=".38" cy=".35" r=".75"><stop offset="0" stop-color="#3aa0c8"/><stop offset="1" stop-color="#0b4f6c"/></radialGradient>
+ <clipPath id="cl"><circle cx="${cx}" cy="${cy}" r="${R}"/></clipPath></defs>
+ <circle cx="${cx}" cy="${cy}" r="${R}" fill="url(#gl)"/>
+ <g clip-path="url(#cl)">${rect(90,66.5,'rgba(255,255,255,.5)')}${rect(-66.5,-90,'rgba(255,255,255,.5)')}${rect(60,40,'rgba(127,224,224,.2)')}${rect(23.5,-23.5,'rgba(242,193,78,.25)')}</g>
+ <ellipse cx="${cx}" cy="${cy}" rx="${R*.34}" ry="${R}" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="2"/>
+ ${lat(66.5,'#fff',1)}${lat(-66.5,'#fff',1)}${lat(23.5,'#f2c14e',1)}${lat(-23.5,'#f2c14e',1)}${lat(0,'#ff7a5c',0)}
+ ${arrow(cx+110,y(17),cx+70,y(5),'#ffffff')}${arrow(cx-30,y(17),cx-70,y(5),'#ffffff')}
+ ${arrow(cx+110,y(-17),cx+70,y(-5),'#ffffff')}${arrow(cx-30,y(-17),cx-70,y(-5),'#ffffff')}
+ ${arrow(cx-90,y(50),cx-30,y(50),'#7fe0e0')}${arrow(cx+10,y(50),cx+70,y(50),'#7fe0e0')}`;
+ const L=[['Polcirkel','N. polcirkeln 66,5°',66.5],['Västvindsbältet','Västvindsbältet',50],['Vändkrets','Kräftans vk. 23,5° N',23.5],['Passadvind','Passadvind (NO)',12],['Ekvatorn','Ekvatorn 0°',0],['Passadvind','Passadvind (SO)',-12],['Vändkrets','Stenbockens vk.',-23.5],['Polcirkel','S. polcirkeln',-66.5]];
+ const g=(n,inner)=>`<g class="lbl" data-open="${esc(n)}" tabindex="0" role="button" aria-label="${esc(n)}">${inner}</g>`;
+ s+=`<g style="color:var(--ink)">`+L.map(([n,t,l])=>{const yy=y(l),ex=cx+hw(l);return g(n,`<line x1="${ex}" y1="${yy}" x2="${cx+R+28}" y2="${yy}" stroke="currentColor" stroke-opacity=".35"/><circle cx="${ex}" cy="${yy}" r="3" fill="currentColor"/><text x="${cx+R+34}" y="${yy+5}" font-size="15" font-weight="700" fill="currentColor">${esc(t)}</text>`)}).join('')+
+ g('Intertropiska konvergenszonen',`<line x1="${cx-R}" y1="${cy}" x2="90" y2="${cy}" stroke="currentColor" stroke-opacity=".35"/><text x="2" y="${cy-8}" font-size="15" font-weight="700" fill="currentColor">ITK</text><text x="2" y="${cy+14}" font-size="12" fill="currentColor">vindarna möts</text>`)+
+ g('Nollmeridianen',`<text x="${cx-R*.34}" y="22" font-size="15" font-weight="700" fill="currentColor" text-anchor="middle">Nollmeridianen</text><line x1="${cx-R*.34}" y1="28" x2="${cx-R*.33}" y2="${y(72)}" stroke="currentColor" stroke-opacity=".35"/>`)+
+ g('Tropikerna',`<text x="${cx+20}" y="${y(-17)+5}" font-size="15" font-weight="700" fill="#fff" text-anchor="middle">Tropikerna</text>`)+
+ g('Zenit',`<circle cx="${cx-40}" cy="${y(9)}" r="7" fill="#f2c14e"/><text x="${cx-28}" y="${y(9)+5}" font-size="13" font-weight="700" fill="#fff">zenit</text>`)+`</g>`;
+ $('globe').innerHTML=s;
+}
+globe();
+$('globe').addEventListener('keydown',e=>{const g=e.target.closest('[data-open]');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openD(g.dataset.open)}});
+
+const STORY={
+ g:'Jorden delas in i ett rutnät. [[Breddgrad]]er går runt jorden parallellt med [[Ekvatorn]] (0°) och räknas 90° norrut och söderut. [[Längdgrad]]er, även kallade [[Meridian]]er, går från pol till pol och räknas 180° åt öster och väster från [[Nollmeridianen]] i Greenwich. Där en bredd- och en längdgrad möts får man en [[Koordinat]]. Några breddgrader är extra viktiga: [[Vändkrets]]arna (23,5°) ramar in [[Tropikerna]], och [[Polcirkel]]n (66,5°) visar var midnattssol och polarnatt börjar. För att orientera sig använder man [[Väderstreck]], och en [[Topografisk karta]] visar hur högt landet ligger.',
+ s:'Allt börjar med att jordaxeln lutar 23,5°. När jorden går runt solen lutar först norra och sedan södra halvklotet mot solen, och det ger [[Årstid]]er. Vid [[Sommarsolstånd]]et (21 juni) lutar norra halvklotet mest mot solen. Då är dagen längst och solen står i [[Zenit]] över Kräftans [[Vändkrets]]. Vid [[Vintersolstånd]]et (21 december) är det tvärtom. Vid [[Vårdagjämning]]en (20 mars) står solen i zenit över [[Ekvatorn]], och dag och natt är lika långa överallt. Lutningen förklarar också var [[Polcirkel]]n och [[Tropikerna]] ligger.',
+ l:'Runt jorden finns [[Atmosfären]]. Den nedersta delen, [[Troposfären]], är där [[Väder]] händer. När solen värmer luften stiger den och ett [[Lågtryck]] bildas. Luften kyls av, det bildas moln och det blir [[Nederbörd]]. Där luften sjunker blir det [[Högtryck]] med klart väder. När varm luft tränger fram mot kall luft kommer en [[Varmfront]] med långvarigt regn. Vädret under 30 år blir till ett [[Klimat]].',
+ v:'Vindar blåser från högtryck mot lågtryck. Vid ekvatorn stiger varm luft, och [[Passadvind]]arna strömmar in från nordost och sydost. Där de möts ligger [[Intertropiska konvergenszonen]] med regn nästan varje dag. Längre norrut, där Sverige ligger, finns [[Västvindsbältet]] som för in lågtryck från Atlanten. I Asien vänder vinden med årstiden, och det är [[Monsun]]en. Över varmt hav kan stora stormar bildas: [[Orkan]] i Atlanten och [[Tyfon]] i Stilla havet och Indiska oceanen. En [[Tromb]] är en mindre virvelvind över land.',
+ k:'[[Klimat]] är vädret i genomsnitt under 30 år. Hur mycket sol en plats får beror på [[Breddgrad]]en, och därför delas jorden in i fyra [[Klimatzon]]er. Havet jämnar ut temperaturen: nära havet blir det [[Kustklimat]] och långt från havet [[Inlandsklimat]]. [[Havsström]]mar flyttar värme, och [[Golfströmmen]] gör Sverige mycket varmare än Alaska. I tropikerna finns i stället två årstider, [[Regnperiod]] och [[Torrperiod]], som följer [[Intertropiska konvergenszonen]] när den flyttar.',
+ n:'Klimatet bestämmer naturen. Nära ekvatorn regnar det nästan varje dag, och där växer [[Regnskog]]. Ju kortare [[Regnperiod]]en är, desto glesare blir växtligheten: först [[Savann]], sedan [[Stäpp]] och till sist öken. Om marken överbetas kan öknen växa, och det kallas [[Ökenspridning]]. Vatten finns också lagrat, som [[Grundvatten]] i marken och som is i [[Glaciär]]er som sakta glider nedför bergen.'};
+$('themes').innerHTML=Object.entries(STORY).map(([k,txt])=>`<div class="theme" style="--c:${T[k].c}"><h3>${esc(T[k].n)}</h3><p>${esc(txt).replace(/\[\[(.+?)\]\]/g,(m,n)=>chip(n))}</p></div>`).join('');
+
+function newPair(){const P=list(),x=P[Math.floor(Math.random()*P.length)],l=(x.om?x.om.r:x.l).filter(n=>by[n]),y=l[Math.floor(Math.random()*l.length)];
+ $('pair').innerHTML=`${chip(x.n)} och ${chip(y)}`}
+$('newPair').onclick=newPair;newPair();
+
+document.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>{om=b.dataset.mode==='om';try{localStorage.setItem('geo-mode',om?'om':'alla')}catch(e){}
+ progress();renderGrid();quiz();newPair();gameIntro();$('stage').hidden=true;$('slots').innerHTML=[0,1,2].map(()=>'<div class="slot back" aria-hidden="true">?</div>').join('')}));
+
+/* spel */
+const QB=[["Lågtryck", "Varför blir det ofta blåsigt vid ett lågtryck?", "Luft från sidorna strömmar in och ersätter luften som stiger", "Den sjunkande luften trycker undan molnen", "Havsströmmar drar med sig luften", "Solen står i zenit över området", "När luften stiger minskar trycket vid marken, och luft runt omkring strömmar in för att fylla ut. Det blir vind."], ["Högtryck", "Vad händer med luften i ett högtryck?", "Den sjunker, värms upp och molnen löses upp", "Den stiger och bildar moln", "Den kyls av och blir till regn", "Den står helt still och rör sig inte", "Sjunkande luft värms upp och kan hålla mer vattenånga. Därför försvinner molnen och det blir klart väder."], ["Kustklimat", "Varför har Göteborg mildare vintrar än Moskva?", "Havet nära Göteborg avger värme på vintern", "Göteborg ligger närmare ekvatorn än Moskva", "Det är högtryck i Göteborg hela vintern", "Solen står i zenit över Göteborg på vintern", "Göteborg har kustklimat. Havet har sparat värme från sommaren och värmer luften på vintern. Moskva ligger faktiskt lite längre söderut än Göteborg!"], ["Väder", "Vad är skillnaden mellan väder och klimat?", "Väder är hur det är just nu, klimat är genomsnittet under 30 år", "Klimat är hur det är just nu, väder är genomsnittet under 30 år", "Väder handlar om temperatur, klimat om nederbörd", "Klimat mäts under ett år", "Väder ändras från timme till timme. Klimat är hur det brukar vara, uträknat på minst 30 år."], ["Zenit", "Var på jorden kan solen stå i zenit?", "Bara mellan vändkretsarna, alltså i tropikerna", "Överallt på jorden vid midsommar", "Bara vid polerna", "I Sverige vid sommarsolståndet", "Solen kan bara stå rakt upp på himlen mellan Kräftans och Stenbockens vändkrets. I Sverige står den aldrig i zenit."], ["Årstid", "Varför får vi årstider?", "Jordaxeln lutar medan jorden går runt solen", "Jorden är närmare solen på sommaren", "Solen lyser starkare på sommaren", "Havsströmmarna byter riktning", "Lutningen gör att solen står högre och dagarna blir längre när vårt halvklot lutar mot solen. Jorden är faktiskt närmast solen i januari."], ["Sommar- och vintersolstånd", "Vad händer vid sommarsolståndet, runt 21 juni?", "Norra halvklotet lutar mest mot solen och vi har årets längsta dag", "Dag och natt är lika långa över hela jorden", "Solen står i zenit över ekvatorn", "Norra halvklotet lutar mest bort från solen", "Vid sommarsolståndet står solen högst hos oss. Lika långa dag och natt är vid vår- och höstdagjämningen."], ["Sommar- och vintersolstånd", "Vad händer vid vintersolståndet, runt 21 december?", "Vi har årets kortaste dag eftersom norra halvklotet lutar bort från solen", "Vi har årets längsta natt eftersom jorden är längst från solen", "Solen står i zenit över Sverige", "Det är vinter på hela jorden", "Norra halvklotet lutar då som mest bort från solen. Samtidigt är det sommar på södra halvklotet."], ["Årstid", "Varför är det sommar i Australien när vi har vinter?", "Södra halvklotet lutar då mot solen", "Australien ligger närmare solen", "Australien ligger på ekvatorn", "Det blåser varma vindar från Asien", "Jordaxeln lutar, så när norra halvklotet lutar bort från solen lutar södra halvklotet mot den."], ["Monsun", "Vad orsakar monsunregnet i Indien på sommaren?", "Land värms upp snabbare än havet, ett lågtryck bildas och drar in fuktig luft från havet", "Ett högtryck över land blåser ut torr luft mot havet", "Golfströmmen för med sig varmt vatten till Indien", "Snö smälter i Himalaya och blir till regn", "På sommaren blir det lågtryck över det varma landet. Fuktig luft från Indiska oceanen dras in, stiger, kyls och ger kraftigt regn."], ["Monsun", "Varför blir det torrt i Indien på vintern?", "Landet är kallare än havet, ett högtryck bildas och torr vind blåser ut mot havet", "Solen står i zenit över Indien", "Det bildas lågtryck över land", "Havsströmmarna tar bort fukten", "På vintern vänder monsunen. Torr luft från land blåser ut mot havet, och det blir torrperiod."], ["Ekvatorn", "Varför regnar det nästan varje dag vid ekvatorn?", "Solen värmer mycket, varm fuktig luft stiger, kyls och bildar regnmoln", "Luften sjunker och blir fuktig", "Kalla havsströmmar kommer dit från polerna", "Det är högtryck där året runt", "Vid ekvatorn står solen högt hela året. Luften stiger, och det blir lågtryck och regn."], ["Savann", "Varför växer det inte tät skog på savannen?", "Det regnar bara under en del av året, så det finns en torrperiod", "Det är för kallt för träd", "Det regnar för mycket så att rötterna ruttnar", "Solen står aldrig högt där", "Träd behöver vatten hela året. Gräset klarar torrperioden genom att vissna och växa upp igen när regnet kommer."], ["Stäpp", "Vilken ordning har naturtyperna om man går från ekvatorn mot öknen?", "Regnskog → savann → stäpp → öken", "Savann → regnskog → stäpp → öken", "Regnskog → stäpp → savann → öken", "Stäpp → savann → regnskog → öken", "Ju längre från ekvatorn, desto kortare regnperiod och desto glesare växtlighet. Minnesramsa: ”Regn Sätter Stopp för Öken”."], ["Stäpp", "Vad kännetecknar en stäpp?", "Gräs och låga buskar, för torrt för träd men blötare än en öken", "Tät skog i flera våningar", "Is och snö året runt", "Högt gräs och regn varje dag", "Stäppen ligger mellan savannen och öknen. Den är ofta långt inne på kontinenterna med inlandsklimat."], ["Troposfären", "Var i atmosfären händer nästan allt väder?", "I troposfären, närmast jordytan", "Högst upp i atmosfären", "Lika mycket i alla lager", "Ute i rymden", "Nästan all luft och vattenånga finns i troposfären. Det är därför moln, regn och vind bildas just där."], ["Troposfären", "Varför har Kilimanjaro snö på toppen fast berget ligger nära ekvatorn?", "Det blir kallare ju högre upp i troposfären man kommer", "Solen står aldrig i zenit där", "Det är monsun där hela året", "Golfströmmen kyler ner berget", "Luften blir ungefär 6–7 grader kallare för varje kilometer uppåt. På nästan 6 000 meters höjd är det därför minusgrader."], ["Inlandsklimat", "Vilket klimat har varma, torra somrar och kalla vintrar?", "Inlandsklimat", "Kustklimat", "Tropiskt klimat", "Monsunklimat", "Långt från havet finns inget vatten som jämnar ut temperaturen. Därför blir det stora skillnader mellan sommar och vinter."], ["Kustklimat", "Vilket klimat har svala, fuktiga somrar och milda vintrar?", "Kustklimat", "Inlandsklimat", "Polarklimat", "Ökenklimat", "Havet värms upp och kyls ner långsamt, så det dämpar både sommarvärmen och vinterkylan."], ["Havsström", "Vad gör Golfströmmen för Sverige?", "Den för varmt vatten mot Europa så att vi får mildare klimat", "Den för kallt vatten från Arktis till Sverige", "Den gör att det regnar mindre i Sverige", "Den skapar monsun i Norden", "Utan Golfströmmen skulle Sverige vara mycket kallare. Norra Kanada på samma breddgrad har mycket kallare vintrar."], ["Havsström", "Vad driver havsströmmarna?", "Vindar, jordens rotation och skillnader i temperatur och salthalt", "Bara månen", "Fiskar och valar", "Floder som rinner ut i havet", "Vinden drar med sig ytvattnet, och kallt, salt vatten är tyngre och sjunker. Tillsammans skapar det strömmar runt hela jorden."], ["Klimatzon", "Vilka är de fyra klimatzonerna?", "Tropiska, subtropiska, tempererade och polarzonen", "Tropiska, ökenzonen, tempererade och polarzonen", "Ekvatoriala, tropiska, nordiska och polarzonen", "Varma, ljumma, svala och kalla zonen", "Sverige ligger i den tempererade zonen."], ["Klimatzon", "Vad avgör främst vilken klimatzon en plats ligger i?", "Hur mycket solenergi platsen får, alltså hur långt från ekvatorn den ligger", "Hur nära havet platsen ligger", "Hur högt över havet platsen ligger", "Vilket land platsen ligger i", "Klimatzonerna ligger som bälten runt jorden eftersom solens värme beror på breddgraden."], ["Nederbörd", "Vad räknas som nederbörd?", "Regn, snö och hagel", "Moln och dimma", "Vind och storm", "Vatten i marken", "Nederbörd är vatten som faller från molnen till marken."], ["Nederbörd", "Hur bildas nederbörd?", "Vattenånga kyls av till droppar i moln, som slås ihop och blir så tunga att de faller", "Havsvatten blåser upp på land", "Varm luft sjunker och pressar ut vatten", "Solen gör om luft till vatten", "Därför kommer nederbörden ofta med lågtryck, där luften stiger och kyls."], ["Högtryck", "Vilket väder ger ett högtryck på vintern i Sverige?", "Klart och kallt", "Milt och regnigt", "Blåsigt med snöstorm", "Varmt och soligt", "Utan moln strålar värmen ut i rymden. Därför blir vinterns högtryck ofta riktigt kalla."], ["Högtryck", "Varför är Sahara så torrt?", "Där sjunker luften i ett högtryck nästan hela året", "Sahara ligger precis på ekvatorn", "Kalla vindar från nordpolen blåser dit", "Monsunen tar bort allt regn", "Runt 30° nord sjunker luften som steg vid ekvatorn. Sjunkande luft ger inga moln och nästan inget regn."], ["Lågtryck", "Vad saknas i kedjan? Solen värmer → luften stiger → ___ → moln → regn", "Lufttrycket vid marken minskar och det blir ett lågtryck", "Luften sjunker och värms upp", "Det blir ett högtryck", "Luften fryser till is", "Det här är grundkedjan för lågtryck. Kan hon den har hon stommen till ett A-svar."], ["Regnskog", "Varför finns regnskog vid ekvatorn?", "Det är varmt och regnar nästan varje dag året runt", "Där finns mest grundvatten", "Där är det högtryck och klart väder", "Där är det fyra tydliga årstider", "Solen står högt hela året, och lågtryck ger regn nästan varje dag. Det gör att skogen växer tätt i flera våningar."], ["Klimat", "Hur många år räknar man på för att bestämma en plats klimat?", "30 år", "1 år", "5 år", "100 år", "En kall julivecka ändrar inte klimatet. Det är genomsnittet över minst 30 år som räknas."], ["Zenit", "Vad händer när solen står i zenit?", "Solljuset träffar marken rakt uppifrån och värmer som mest", "Solen syns inte alls", "Det är midnatt", "Solljuset träffar marken väldigt snett", "Rakt ljus samlar värmen på en liten yta. Därför blir det varmast och regnigast där solen står i zenit."], ["Väder", "Vad gör en meteorolog?", "Gör väderprognoser och räknar ut en plats klimat", "Undersöker meteoriter", "Mäter havsströmmar", "Ritar topografiska kartor", "Meteorologer studerar vädret och använder 30 års väder för att bestämma klimatet."]];
+let hs=0;try{hs=+localStorage.getItem('geo-hs')||0}catch(e){}
+let G=null;
+const mask=(txt,n)=>{let t=txt;const keys=n===SOL?['solstånd','sommarsol','vintersol']:[stem(n)];
+ if(n==='Havsström')keys.push('golfström');
+ keys.forEach(k=>{t=t.replace(new RegExp('[A-Za-zÅÄÖåäö-]*'+k.replace(/[-]/g,'\\-')+'[A-Za-zÅÄÖåäö-]*','gi'),'___')});return t};
+function mkQ(type,P){
+ const x=P[Math.floor(Math.random()*P.length)],others=shuffle(P.filter(y=>y.n!==x.n));
+ if(type==='fakta'){const pool=QB.filter(q=>P.some(y=>y.n===q[0]));const q=pool[Math.floor(Math.random()*pool.length)];
+  return {n:q[0],kind:'Förstå',q:q[1],a:q[2],o:shuffle([q[2],q[3],q[4],q[5]]),why:q[6]}}
+ if(type==='def'){return {n:x.n,kind:'Vilket begrepp?',q:'”'+x.d+'”',a:x.n,o:shuffle([x.n,...others.slice(0,3).map(y=>y.n)]),why:x.f}}
+ if(type==='namn'){return {n:x.n,kind:'Vad betyder det?',q:'Vad betyder '+x.n.toLowerCase()+'?',a:x.d,o:shuffle([x.d,...others.slice(0,3).map(y=>y.d)]),why:x.f}}
+ if(type==='ex'){const y=P.filter(z=>z.om),z=y.length?y[Math.floor(Math.random()*y.length)]:x,src=(z.om?z.om.x:z.e).toLowerCase(),ot=shuffle(P.filter(w=>w.n!==z.n&&!src.includes(w.n===SOL?'solstånd':stem(w.n))));
+  return {n:z.n,kind:'Vilket begrepp passar?',q:mask(z.om?z.om.x:z.e,z.n),a:z.n,o:shuffle([z.n,...ot.slice(0,3).map(w=>w.n)]),why:z.om?'Konkret exempel på '+z.n.toLowerCase()+'.':z.f}}
+ if(type==='kedja'){const C=P.filter(z=>z.om&&z.om.h.length>=4);if(!C.length)return mkQ('def',P);
+  const z=C[Math.floor(Math.random()*C.length)],k=1+Math.floor(Math.random()*(z.om.h.length-1));
+  const wrong=shuffle(C.filter(w=>w.n!==z.n).flatMap(w=>w.om.h.slice(1))).filter(t=>t!==z.om.h[k]).slice(0,3);
+  const cap=t=>t.charAt(0).toUpperCase()+t.slice(1);
+  return {n:z.n,kind:'Vad händer sedan?',chain:z.om.h.slice(0,k).map(cap),q:'Händelsekedja: '+z.n,a:cap(z.om.h[k]),o:shuffle([z.om.h[k],...wrong].map(cap)),why:'Hela kedjan: '+z.om.h.join(' → ')+'.'}}
+}
+function startGame(){
+ const P=list(),types=shuffle(['fakta','fakta','fakta','fakta','def','def','namn','kedja','kedja','ex']);
+ const used=new Set(),qs=[];
+ for(const t of types){let q,tries=0;do{q=mkQ(t,P);tries++}while(used.has(q.q)&&tries<20);used.add(q.q);qs.push(q)}
+ G={qs,i:0,pts:0,streak:0,best:0,right:0,miss:[]};showQ();
+}
+function showQ(){
+ const q=G.qs[G.i],box=$('game');
+ box.innerHTML=`<div class="ghead"><span class="dots">${G.qs.map((_,j)=>`<i class="${j<G.i?(G.qs[j].ok?'r':'w'):j===G.i?'c':''}"></i>`).join('')}</span><span class="score"><b>${G.pts}</b> poäng${G.streak>1?` · svit ${G.streak}`:''}</span></div>
+ <span class="kind">${esc(q.kind)}</span>
+ ${q.chain?`<p class="gq" style="margin-bottom:6px">${esc(q.n)}</p><ol class="chain gch">${q.chain.map(t=>`<li>${esc(t)}</li>`).join('')}<li class="qm">?</li></ol>`:`<p class="gq">${esc(q.q)}</p>`}
+ <div class="gopts">${q.o.map((o,j)=>`<button data-g="${j}">${esc(o)}</button>`).join('')}</div>
+ <div id="gres" hidden></div>`;
+}
+function answer(j){
+ const q=G.qs[G.i];if(q.done)return;q.done=true;const pick=q.o[j];q.ok=pick===q.a;
+ if(q.ok){G.streak++;G.right++;const add=100+Math.min(G.streak-1,5)*20;G.pts+=add;q.add=add}else{G.streak=0;if(!G.miss.includes(q.n))G.miss.push(q.n)}
+ G.best=Math.max(G.best,G.streak);
+ $('game').querySelectorAll('[data-g]').forEach((b,k)=>{if(q.o[k]===q.a)b.classList.add('right');else if(k===j)b.classList.add('wrong');b.disabled=true});
+ const r=$('gres');r.hidden=false;setTimeout(()=>r.scrollIntoView({behavior:'smooth',block:'nearest'}),50);
+ r.innerHTML=`<p class="verdict ${q.ok?'ok':'no'}">${q.ok?`Rätt! +${q.add}`:'Inte riktigt.'}</p><p>${esc(q.why)}</p>
+ <div class="row"><button class="btn" id="gnext">${G.i<G.qs.length-1?'Nästa fråga':'Se resultat'}</button><button class="mini" data-open="${esc(q.n)}">Läs om ${esc(q.n.toLowerCase())}</button></div>`;
+ $('game').querySelector('.score').innerHTML=`<b>${G.pts}</b> poäng${G.streak>1?` · svit ${G.streak}`:''}`;
+ $('gnext').onclick=()=>{G.i++;G.i<G.qs.length?showQ():endGame()};$('gnext').focus({preventScroll:true});
+}
+function endGame(){
+ const rec=G.pts>hs;if(rec){hs=G.pts;try{localStorage.setItem('geo-hs',hs)}catch(e){}}
+ const stars=G.right>=9?3:G.right>=7?2:G.right>=5?1:0;
+ const msg=['Bra att du tränar! Läs igenom begreppen nedan och spela igen.','Bra början! En runda till så sitter det bättre.','Riktigt bra! Du är nästan där.','Superbra! Nu kan du det här.'][stars];
+ $('game').innerHTML=`<div class="end"><div class="stars" aria-label="${stars} av 3 stjärnor">${[0,1,2].map(k=>`<svg viewBox="0 0 24 24" class="${k<stars?'on':''}"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.7 7-6.3-3.8-6.3 3.8 1.7-7L2 9.2l7.1-.6z"/></svg>`).join('')}</div>
+ <div class="big">${G.pts} poäng</div><p class="lead" style="margin:0 auto">${G.right} av ${G.qs.length} rätt · längsta svit ${G.best}${rec?' · <b>Nytt rekord!</b>':` · rekord ${hs}`}</p>
+ <p>${msg}</p>
+ ${G.miss.length?`<p style="margin-bottom:4px"><b>Öva lite extra på:</b></p><p>${G.miss.map(chip).join('')}</p>`:''}
+ <div class="row" style="justify-content:center;margin-top:14px"><button class="btn" id="again">Spela igen</button></div></div>`;
+ G.miss.forEach(n=>{if(st[n]!=='ok'){st[n]='ova'}});save();progress();renderGrid();
+ $('again').onclick=startGame;
+}
+$('game').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(b)answer(+b.dataset.g)});
+function gameIntro(){$('game').innerHTML=`<div class="end"><div class="big">Geografispelet</div>
+ <p class="lead" style="margin:0 auto 14px">10 frågor med svarsalternativ: förstå varför, gissa begreppet, fortsätt händelsekedjan och hitta exemplet. Svarar du rätt flera gånger i rad får du bonuspoäng.</p>
+ ${hs?`<p>Ditt rekord: <b>${hs}</b> poäng</p>`:''}<button class="btn" id="gstart">Starta spelet</button></div>`;$('gstart').onclick=startGame}
+gameIntro();
+progress();renderGrid();
+}
+</script>
+</body>
+</html>
